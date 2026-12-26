@@ -42,6 +42,19 @@ test('an invalid or unreviewed override fails the release instead of being dropp
   }
 });
 
+test('an override may point an indirect dependency at our own fork of the same package', () => {
+  const fork = 'npm:@unabandoned/debug@^5.0.0';
+  const release = (dependencies: Record<string, string>, overrides: Record<string, string>) =>
+    createReleaseServerPackage({ version: '1.0.0', dependencies, overrides });
+  expect(release({}, { debug: fork }).overrides).toEqual({ debug: fork });
+  expect(release({ debug: fork }, { debug: fork }).overrides).toEqual({ debug: fork });
+  // A fork of another package, another scope, a loose version, or a mismatch still fails.
+  expect(() => release({}, { ms: fork })).toThrow();
+  expect(() => release({}, { debug: 'npm:@other/debug@^5.0.0' })).toThrow();
+  expect(() => release({}, { debug: 'npm:@unabandoned/debug@latest' })).toThrow();
+  expect(() => release({ debug: '4.4.3' }, { debug: fork })).toThrow();
+});
+
 test('the generated production lock retains the patched nested Nodemailer policy', async () => {
   const directory = await mkdtemp(join(tmpdir(), 'openship-release-mail-policy-'));
   try {
