@@ -381,7 +381,6 @@ function ImportForm({ onClose, onImported }: ImportFormProps) {
             ref={fileRef}
             type="file"
             className="hidden"
-            /* @ts-expect-error webkitdirectory is non-standard */
             webkitdirectory=""
             multiple
             onChange={(e) => e.target.files && extractPath(e.target.files)}
