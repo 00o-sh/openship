@@ -3,5 +3,11 @@
   "private": true,
   "dependencies": {
     "mindwire": "file:./mindwire.tgz"
+  },
+  "overrides": {
+    "color-convert": "npm:@unabandoned/color-convert@^3.3.0",
+    "qrcode": "npm:@unabandoned/qrcode@^2.0.0",
+    "send": "npm:@unabandoned/send@^2.1.0",
+    "serve-static": "npm:@unabandoned/serve-static@^4.0.0"
   }
 }

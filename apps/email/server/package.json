@@ -57,6 +57,13 @@
     "typescript": "^5.9.3"
   },
   "overrides": {
-    "nodemailer": "^10.5.0"
+    "nodemailer": "^10.5.0",
+    "buffer": "npm:@unabandoned/buffer@^6.0.9",
+    "color-convert": "npm:@unabandoned/color-convert@^3.3.0",
+    "qrcode": "npm:@unabandoned/qrcode@^2.0.0",
+    "readable-stream": "npm:@unabandoned/readable-stream@^4.9.0",
+    "send": "npm:@unabandoned/send@^2.1.0",
+    "serve-static": "npm:@unabandoned/serve-static@^4.0.0",
+    "string_decoder": "npm:@unabandoned/string_decoder@^1.4.4"
   }
 }
