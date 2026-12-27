@@ -88,7 +88,10 @@
     "tar@6": "^7.5.24",
     "serve-static": "npm:@unabandoned/serve-static@^4.0.0",
     "stream-browserify": "npm:@unabandoned/stream-browserify@^4.0.4",
-    "string_decoder": "npm:@unabandoned/string_decoder@^1.4.4"
+    "string_decoder": "npm:@unabandoned/string_decoder@^1.4.4",
+    "debug": "npm:@unabandoned/debug@^5.0.0",
+    "http-errors": "npm:@unabandoned/http-errors@^3.0.0",
+    "mime-types": "npm:@unabandoned/mime-types@^4.0.0"
   },
   "patchedDependencies": {
     "@actions/workflow-parser@0.3.61": "patches/@actions%2Fworkflow-parser@0.3.61.patch",
