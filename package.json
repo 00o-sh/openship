@@ -85,6 +85,7 @@
     "qrcode": "npm:@unabandoned/qrcode@^2.0.0",
     "readable-stream": "npm:@unabandoned/readable-stream@^4.9.0",
     "send": "npm:@unabandoned/send@^2.1.0",
+    "tar@6": "^7.5.24",
     "serve-static": "npm:@unabandoned/serve-static@^4.0.0",
     "stream-browserify": "npm:@unabandoned/stream-browserify@^4.0.4",
     "string_decoder": "npm:@unabandoned/string_decoder@^1.4.4"
