@@ -30,7 +30,7 @@
 # and its build-time dependencies.
 # ─────────────────────────────────────────────────────────────────────────────
 
-FROM oven/bun:1.4.4@sha256:1d22548f177f4ff38e0c15baa3c2c46c6c2060ba2d1bc573bb4720b407548f1d AS builder
+FROM oven/bun:1.5.0@sha256:01967713f1169462f5d7a800801b3371a1061262bb44b9425a9049cee5d8eed8 AS builder
 WORKDIR /src/apps/email
 
 # apps/email/{client,server} are NOT workspace members — the root package.json's
@@ -82,7 +82,7 @@ RUN --mount=type=cache,target=/root/.bun/install/cache \
  && cd /out/server && bun install --production --frozen-lockfile
 
 # ─── Runtime ─────────────────────────────────────────────────────────────────
-FROM oven/bun:1.4.4@sha256:1d22548f177f4ff38e0c15baa3c2c46c6c2060ba2d1bc573bb4720b407548f1d AS runner
+FROM oven/bun:1.5.0@sha256:01967713f1169462f5d7a800801b3371a1061262bb44b9425a9049cee5d8eed8 AS runner
 WORKDIR /app
 
 # The release layout verbatim: client/ (static SPA), server/{src,node_modules,

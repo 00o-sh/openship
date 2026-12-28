@@ -329,10 +329,8 @@ app.get("/auth/callback/close", (c) => c.html(authCallbackHtml));
 //   - service terminal (mounted unconditionally below; runtime adapter
 //     decides Docker vs Cloud per-service)
 //
-// setupWebSocket(app) MUST run before any route module that calls
-// upgradeWebSocket() at module load.
-const { setupWebSocket } = await import("./lib/ws");
-setupWebSocket(app);
+// server.ts hands lib/ws's `webSocketServer` to serve(), which completes the
+// handshake for routes built with upgradeWebSocket().
 
 /* ---------- Service terminal (both modes) ---------- */
 //

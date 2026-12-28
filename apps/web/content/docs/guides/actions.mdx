@@ -443,7 +443,8 @@ S3-compatible destination; self-hosted instances can also use a local destinatio
 Workflow code never receives the destination's storage credentials.
 
 The API implements the protocols used by `actions/upload-artifact@v4`,
-`actions/download-artifact@v4` and `actions/cache@v4`. One object is limited to
+`actions/download-artifact@v4` and `actions/cache@v4`, and by their later versions.
+Artifacts are always zipped; `archive: false` is not supported. One object is limited to
 1 GiB, with 20 GiB of reserved and retained objects per organization. Artifact
 retention defaults to seven days and can be set up to 30 days. Expired objects are
 removed by the controller's cleanup loop.

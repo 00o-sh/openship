@@ -55,7 +55,7 @@ r.post(
     },
   },
   async (c) =>
-    c.json({ data: await flows.activationReview(ctx(c), (await c.req.json()).automationIds) }),
+    c.json({ data: await flows.activationReview(ctx(c), (await c.req.json<any>()).automationIds) }),
 );
 r.post(
   "/automation-activation",
@@ -65,7 +65,7 @@ r.post(
     mcpExcluded:
       "User approval of saved automation revisions. Agents offer the read-only activation review.",
   },
-  async (c) => c.json({ data: await flows.activate(ctx(c), await c.req.json()) }),
+  async (c) => c.json({ data: await flows.activate(ctx(c), await c.req.json<any>()) }),
 );
 r.get(
   "/automation-runs/:id",
@@ -99,7 +99,7 @@ r.post(
         "Create an assistant automation through the normal flow API. Choose a project, confirmed incident trigger, optional scoped agentId, response mode and existing channelIds. Agent callers save enabled=false and automaticConsent=false. If activation is part of the user's request, next call post_assistant_automation_activation_review with the saved automationIds to offer Enable & continue inside chat. Preparing a flow is not enabling it. No extra scheduler or bot connection is created.",
     },
   },
-  async (c) => c.json({ data: await flows.save(ctx(c), await c.req.json()) }),
+  async (c) => c.json({ data: await flows.save(ctx(c), await c.req.json<any>()) }),
 );
 r.put(
   "/automations/:id",
@@ -111,7 +111,8 @@ r.put(
         "Update a paused automation using the same validations as its editor. Pause an enabled flow before editing it. Save enabled=false and automaticConsent=false, then use post_assistant_automation_activation_review when the user wants it enabled. Changes invalidate pending runs; the inline review approves the exact saved revision.",
     },
   },
-  async (c) => c.json({ data: await flows.save(ctx(c), await c.req.json(), c.req.param("id")!) }),
+  async (c) =>
+    c.json({ data: await flows.save(ctx(c), await c.req.json<any>(), c.req.param("id")!) }),
 );
 r.delete(
   "/automations/:id",
@@ -134,7 +135,7 @@ r.patch(
         "Pause all your assistant automations in this workspace with paused=true. Resuming requires the user in OpenShip.",
     },
   },
-  async (c) => c.json({ data: await flows.pause(ctx(c), (await c.req.json()).paused) }),
+  async (c) => c.json({ data: await flows.pause(ctx(c), (await c.req.json<any>()).paused) }),
 );
 r.post(
   "/automation-runs/:id/decision",
@@ -147,6 +148,8 @@ r.post(
     },
   },
   async (c) =>
-    c.json({ data: await flows.decide(ctx(c), c.req.param("id")!, (await c.req.json()).decision) }),
+    c.json({
+      data: await flows.decide(ctx(c), c.req.param("id")!, (await c.req.json<any>()).decision),
+    }),
 );
 export const automationRoutes = r.hono;

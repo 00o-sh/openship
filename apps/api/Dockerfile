@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 ARG NODE_IMAGE=node:24.24.0-bookworm-slim@sha256:57701ab7c5e907b8a28c043c4ae5dad66156fc2016bc05602f07d688cf2c0202
 FROM --platform=$BUILDPLATFORM ${NODE_IMAGE} AS node-build
-FROM --platform=$BUILDPLATFORM golang:1.26.9-bookworm AS actions-runner
+FROM --platform=$BUILDPLATFORM golang:1.27.5-bookworm AS actions-runner
 WORKDIR /runner
 COPY packages/actions-runner/go.mod packages/actions-runner/go.sum ./
 RUN --mount=type=cache,target=/go/pkg/mod go mod download
@@ -12,7 +12,7 @@ RUN --mount=type=cache,target=/go/pkg/mod --mount=type=cache,target=/root/.cache
 
 # ─── Dependencies ───────────────────────────────────────
 # Keep the dependency installer on .bun-version.
-FROM oven/bun:1.4.4@sha256:1d22548f177f4ff38e0c15baa3c2c46c6c2060ba2d1bc573bb4720b407548f1d AS dependencies
+FROM oven/bun:1.5.0@sha256:01967713f1169462f5d7a800801b3371a1061262bb44b9425a9049cee5d8eed8 AS dependencies
 WORKDIR /app
 
 COPY package.json bun.lock bunfig.toml pnpm-workspace.yaml ./

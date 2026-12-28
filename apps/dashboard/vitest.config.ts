@@ -11,8 +11,7 @@ export default defineConfig({
       "@": resolve(__dirname, "src"),
     },
   },
-  // tsconfig says `jsx: preserve` (Next compiles it), so esbuild would fall back
-  // to the classic transform and need React in scope. Use the automatic runtime,
-  // same as the app.
-  esbuild: { jsx: "automatic" },
+  // tsconfig says `jsx: preserve` (Next compiles it), and Vite would leave the JSX
+  // in place. Use the automatic runtime, same as the app.
+  oxc: { jsx: { runtime: "automatic" } },
 });

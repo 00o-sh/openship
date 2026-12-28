@@ -93,7 +93,7 @@ export async function createVerifiedTenantDomain(c: Context) {
   const grant = await repos.managedMail.tenantAccess(hash);
   if (!grant || grant.organizationId !== getRequestContext(c).organizationId)
     throw new AppError("Mail service not found.", 404);
-  const { domain } = await c.req.json();
+  const { domain } = await c.req.json<any>();
   return withMailDatabaseTenant(namespace, async () => {
     await reserveVerifiedMailDomain(server, namespace, domain);
     return createDomainHandler(c);
@@ -114,7 +114,7 @@ export async function authorizeTenantAccount(c: Context, path: string) {
   });
   const method = c.req.method;
   if (path === "/admin/:serverId/domains" && method === "POST") {
-    const { domain } = await c.req.json();
+    const { domain } = await c.req.json<any>();
     validateMailDomain(domain);
     await verifyMailDomainOwnership(c.req.header(MAIL_SERVICE_HEADER)!, domain);
     await reserveVerifiedMailDomain(server, namespace, domain);

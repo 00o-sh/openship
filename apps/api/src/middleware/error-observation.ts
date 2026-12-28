@@ -15,7 +15,7 @@ const REQUEST_ID =
 const responseReads = new Set<Promise<void>>();
 
 function registeredRoute(c: Context): string {
-  // The whole match is available before auth runs. routePath alone points at
+  // The whole match is available before auth runs. routePath() alone points at
   // the early middleware when a guard returns 401/403 without calling next().
   try {
     const routes = matchedRoutes(c);
@@ -25,9 +25,7 @@ function registeredRoute(c: Context): string {
   } catch {
     // Independently tested handlers may supply a minimal Context.
   }
-  return c.req.routePath && c.req.routePath !== "*"
-    ? c.req.routePath
-    : "[unmatched]";
+  return "[unmatched]";
 }
 
 /** Shutdown only: let bounded response readers enqueue before flushing events. */

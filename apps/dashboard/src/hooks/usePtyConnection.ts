@@ -98,7 +98,7 @@ export interface PtyConnection {
   /** Server-provided detail, when available; falls back to the code's label. */
   lastErrorMessage: string | null;
   /** Write raw input bytes to the remote shell. No-op if not connected. */
-  sendInput: (data: string | Uint8Array) => void;
+  sendInput: (data: string | Uint8Array<ArrayBuffer>) => void;
   /** Notify the server the local terminal dimensions changed. */
   sendResize: (cols: number, rows: number) => void;
   /** Tear down and prevent reconnects. */
@@ -414,7 +414,7 @@ export function usePtyConnection({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [enabled, targetKey, connect, teardownSocket]);
 
-  const sendInput = useCallback((data: string | Uint8Array) => {
+  const sendInput = useCallback((data: string | Uint8Array<ArrayBuffer>) => {
     const ws = wsRef.current;
     if (!ws || ws.readyState !== WebSocket.OPEN) return;
     try {

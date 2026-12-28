@@ -34,7 +34,7 @@ export default function SignaturesPage() {
     if (!editor || !data || initialized.current) return;
     initialized.current = true;
     const html = sanitizeSignatureHtml(data.settings.signature);
-    editor.commands.setContent(html);
+    editor.commands.setContent(html, { emitUpdate: false });
     setPreview(html);
     setHtmlInput(html);
     setEnabled(data.settings.signatureEnabled);
@@ -46,7 +46,7 @@ export default function SignaturesPage() {
         signature: sanitizeSignatureHtml(htmlMode ? htmlInput : (editor?.getHTML() ?? "")),
         signatureEnabled: enabled,
       });
-      editor?.commands.setContent(result.settings.signature);
+      editor?.commands.setContent(result.settings.signature, { emitUpdate: false });
       setPreview(result.settings.signature);
       setHtmlInput(result.settings.signature);
       await refetch();
@@ -95,7 +95,7 @@ export default function SignaturesPage() {
               setHtmlMode(true);
             } else {
               const html = sanitizeSignatureHtml(htmlInput);
-              editor?.commands.setContent(html);
+              editor?.commands.setContent(html, { emitUpdate: false });
               setPreview(html);
               setHtmlMode(false);
             }

@@ -521,7 +521,7 @@ export async function runRepair(): Promise<RepairResult> {
       bk.stop(`Backup saved: ${chalk.dim(backupDir)}`);
     } catch (err) {
       observeCaughtError(err, "cli/lib/repair");
-      bk.stop("Backup failed. Repair aborted to protect your data.", 1);
+      bk.error("Backup failed. Repair aborted to protect your data.");
       return `Backup failed: ${(err as Error).message}`;
     }
 
@@ -536,12 +536,12 @@ export async function runRepair(): Promise<RepairResult> {
     return null;
   });
   if (light.kind === "blocked") {
-    sp.stop(light.detail, 1);
+    sp.error(light.detail);
     return { healed: false, backupDir, detail: light.detail };
   }
   if (light.kind === "failed") {
     const detail = await restartAfterRepairFailure(`Repair failed: ${errorMessage(light.error)}`);
-    sp.stop(detail, 1);
+    sp.error(detail);
     return { healed: false, backupDir, detail };
   }
   if (light.value) {
@@ -554,7 +554,8 @@ export async function runRepair(): Promise<RepairResult> {
   up.start("Restarting and verifying");
   let healthy = await bringUp();
   let verified = healthy && !!(await internalGet("/api/system/health"))?.db?.ok;
-  up.stop(verified ? chalk.green("Database is healthy again.") : "Still not healthy after the light repair.", verified ? 0 : 1);
+  if (verified) up.stop(chalk.green("Database is healthy again."));
+  else up.error("Still not healthy after the light repair.");
   if (verified) {
     return { healed: true, backupDir, detail: "In-place repair succeeded. The database reports healthy." };
   }
@@ -586,7 +587,7 @@ export async function runRepair(): Promise<RepairResult> {
       return freshStart(dataDir);
     });
     if (result.kind === "blocked") {
-      recovery.stop(result.detail, 1);
+      recovery.error(result.detail);
       return { healed: false, backupDir, detail: result.detail };
     }
     if (result.kind === "failed") {
@@ -601,7 +602,7 @@ export async function runRepair(): Promise<RepairResult> {
       } else {
         detail = await restartAfterRepairFailure(`Recovery failed: ${errorMessage(result.error)}`);
       }
-      recovery.stop(detail, 1);
+      recovery.error(detail);
       return { healed: false, backupDir, detail };
     }
     recovery.stop(choice === "fresh" ? `Corrupt data parked at ${chalk.dim(result.value)}` : "Recovery step completed.");

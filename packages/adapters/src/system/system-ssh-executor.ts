@@ -7,7 +7,7 @@ import { mkdtemp, rm as fsRm, stat, unlink } from "node:fs/promises";
 import { connect as netConnect } from "node:net";
 import { tmpdir } from "node:os";
 import { join, posix } from "node:path";
-import { Duplex } from "node:stream";
+import type { Duplex } from "node:stream";
 import { promisify } from "node:util";
 import { randomBytes } from "node:crypto";
 
@@ -33,6 +33,7 @@ import {
 import { attachDialStdioDiagnostics, DOCKER_DIAL_STDIO_COMMAND } from "./ssh-client";
 import { openSystemSshReverseTunnel } from "./reverse-tunnel";
 import { commandForError, SshDisconnectedError } from "./errors";
+import { duplexPair } from "./stream-pair";
 
 const execFileAsync = promisify(execFile);
 
@@ -567,7 +568,7 @@ export class SystemSshExecutor implements CommandExecutor {
       [...this.baseArgs(), "-W", `${remoteHost}:${remotePort}`, sshTarget(this.config)],
       { env: sshChildEnv(this.config), stdio: ["pipe", "pipe", "ignore"] },
     ));
-    const duplex = Duplex.from({ writable: child.stdin, readable: child.stdout });
+    const duplex = duplexPair({ writable: child.stdin, readable: child.stdout });
     duplex.on("close", () => { try { child.kill(); } catch (diagnosticFailure) {
       observeCaughtError(diagnosticFailure, "adapters/system/system-ssh-executor"); /* already gone */ } });
     child.on("exit", () => { duplex.destroy(); });
@@ -628,7 +629,7 @@ export class SystemSshExecutor implements CommandExecutor {
     const child = this.track(spawn("ssh", [...this.baseArgs(), sshTarget(this.config), DOCKER_DIAL_STDIO_COMMAND], {
       env: sshChildEnv(this.config), stdio: ["pipe", "pipe", "pipe"],
     }));
-    const stream = Object.assign(Duplex.from({ writable: child.stdin, readable: child.stdout }), { stderr: child.stderr });
+    const stream = Object.assign(duplexPair({ writable: child.stdin, readable: child.stdout }), { stderr: child.stderr });
     attachDialStdioDiagnostics(stream);
     child.once("error", (error) => { observeCaughtError(error, "adapters/system/system-ssh-executor"); return stream.destroy(error); });
     child.once("exit", (code, signal) => stream.emit("exit", code, signal));

@@ -52,10 +52,10 @@ jobs:
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version-file: .bun-version
-      - uses: actions/setup-node@v6
+      - uses: actions/setup-node@v7
         with:
           node-version: '22'
-      - uses: actions/setup-go@v6
+      - uses: actions/setup-go@v7
         with:
           go-version: '1.25.x'
           cache: false
@@ -111,7 +111,7 @@ jobs:
       # the API image and release bundle, including its TLS and WebSocket paths.
       - name: Setup native test runtime
         if: steps.resume.outputs.reused != 'true'
-        uses: actions/setup-node@v6
+        uses: actions/setup-node@v7
         with:
           node-version-file: '.nvmrc'
 
@@ -197,7 +197,7 @@ jobs:
           workflow: .github/workflows/release-gate.yml
           job-id: sdk-package
 
-      - uses: actions/setup-node@v6
+      - uses: actions/setup-node@v7
         if: steps.resume.outputs.reused != 'true'
         with:
           node-version: ${{ matrix.node }}

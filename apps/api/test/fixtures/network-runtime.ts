@@ -27,11 +27,10 @@ if (mode === "tls") {
 } else if (mode === "websocket") {
   const { Hono } = await import("hono");
   const { serve } = await import("@hono/node-server");
-  const { setupWebSocket, upgradeWebSocket, injectWebSocket } = await import("../../src/lib/ws");
+  const { upgradeWebSocket, webSocketServer } = await import("../../src/lib/ws");
   const { issueTerminalTicket, consumeTerminalTicket } =
     await import("../../src/lib/terminal-session-manager");
   const app = new Hono();
-  setupWebSocket(app);
   const prefix = "openship.terminal.v1+";
   const { token } = issueTerminalTicket(
     {
@@ -67,8 +66,12 @@ if (mode === "tls") {
     }),
   );
   app.get("/health", (c) => c.text("ok"));
-  const server = serve({ fetch: app.fetch, hostname: "127.0.0.1", port: 0 }) as Server;
-  injectWebSocket(server);
+  const server = serve({
+    fetch: app.fetch,
+    hostname: "127.0.0.1",
+    port: 0,
+    websocket: { server: webSocketServer },
+  }) as Server;
   if (!server.listening) await once(server, "listening");
   const port = (server.address() as AddressInfo).port;
   const clients: WebSocket[] = [];

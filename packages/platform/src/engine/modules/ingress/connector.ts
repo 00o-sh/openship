@@ -1,18 +1,18 @@
 import { AppError, shellQuote as q } from "@repo/core";
 import type { CommandExecutor } from "@repo/adapters";
 import type { IngressConnection } from "@repo/db";
-const VERSION = "2026.10.0";
+const VERSION = "2026.12.2";
 const IMAGE =
-  "cloudflare/cloudflared:2026.10.0@sha256:9b49eed8f62806d5d45ddf59ecefb5710429598ea6d3fcccd2af938f621b2b07";
+  "cloudflare/cloudflared:2026.12.2@sha256:1984c699f48667554b8249e4f4953bf3d217ec20a9f6974a3770fb79712087e4";
 const BIN = `/usr/local/lib/openship/cloudflared-${VERSION}`;
 const RELEASES: Record<string, { asset: string; sha: string }> = {
   x86_64: {
     asset: "amd64",
-    sha: "d33ff2d14475178d2012c2c56beba87389ac5ded27649519f198a7d3134a99db",
+    sha: "758796d8fdea3c095a6899865e50a7a80b99d12d63a6e0e881ac14dcb1da51c2",
   },
   aarch64: {
     asset: "arm64",
-    sha: "e6422b9d4f72d3194bc5a38676f13667c06666523217b842a877d72a80b5ac08",
+    sha: "4dcab96c353485a9b7f3919c2762f2875560553469460c821a696b6f16e2d947",
   },
 };
 function identity(connection: IngressConnection) {

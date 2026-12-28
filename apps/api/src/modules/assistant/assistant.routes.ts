@@ -48,7 +48,7 @@ r.post("/enable", { tag: "settings:write", body: AssistantInputs.enable }, async
     beginAssistantAuthorization(
       ctx(c),
       requestApiPublicUrl(c.req.raw),
-      (await c.req.json()).targetId,
+      (await c.req.json<any>()).targetId,
     ),
   ),
 );
@@ -84,7 +84,7 @@ r.post("/providers/:provider/setup", { tag: "settings:write" }, (c) =>
   result(c, async () => assistant.setupProvider(ctx(c), provider(c))),
 );
 r.post("/custom-api", { tag: "settings:write", body: AssistantInputs.customApi }, async (c) =>
-  result(c, async () => assistant.customApi(ctx(c), await c.req.json())),
+  result(c, async () => assistant.customApi(ctx(c), await c.req.json<any>())),
 );
 r.get("/providers/:provider", { tag: "settings:read" }, (c) =>
   result(c, async () => assistant.provider(ctx(c), provider(c))),
@@ -132,7 +132,7 @@ r.get("/conversations", { tag: "settings:read" }, (c) =>
   result(c, async () => assistant.list(ctx(c))),
 );
 r.post("/conversations", { tag: "settings:write", body: AssistantInputs.create }, async (c) =>
-  result(c, async () => assistant.create(ctx(c), await c.req.json())),
+  result(c, async () => assistant.create(ctx(c), await c.req.json<any>())),
 );
 r.get("/conversations/:id", { tag: "settings:read" }, (c) =>
   result(c, async () => assistant.get(ctx(c), c.req.param("id")!)),
@@ -150,14 +150,14 @@ r.post(
   "/conversations/:id/turns",
   { tag: "settings:write", body: AssistantInputs.start },
   async (c) =>
-    result(c, async () => assistant.start(ctx(c), c.req.param("id")!, await c.req.json())),
+    result(c, async () => assistant.start(ctx(c), c.req.param("id")!, await c.req.json<any>())),
 );
 r.post(
   "/conversations/:id/activity",
   { tag: "settings:read", body: AssistantInputs.activity, readOnly: true },
   async (c) =>
     result(c, async () =>
-      assistant.activity(ctx(c), c.req.param("id")!, await c.req.json(), c.req.raw.signal),
+      assistant.activity(ctx(c), c.req.param("id")!, await c.req.json<any>(), c.req.raw.signal),
     ),
 );
 r.post(
@@ -165,7 +165,7 @@ r.post(
   { tag: "settings:write", body: AssistantInputs.start },
   async (c) => {
     requireAssistantSession(ctx(c));
-    const input = await c.req.json();
+    const input = await c.req.json<any>();
     if (input.attachments?.length)
       throw assistantError("Send images after the current turn finishes.", 400);
     return result(c, () => assistant.message(ctx(c), c.req.param("id")!, input));
@@ -178,7 +178,7 @@ r.post(
   "/conversations/:id/respond",
   { tag: "settings:write", body: AssistantInputs.respond },
   async (c) =>
-    result(c, async () => assistant.respond(ctx(c), c.req.param("id")!, await c.req.json())),
+    result(c, async () => assistant.respond(ctx(c), c.req.param("id")!, await c.req.json<any>())),
 );
 r.hono.route("/agents", assistantAgentRoutes);
 r.hono.route("/", automationRoutes);

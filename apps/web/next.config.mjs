@@ -82,9 +82,6 @@ const nextConfig = {
   },
   turbopack: {
     root: path.resolve(__dirname, "../.."),
-    resolveAlias: {
-      "@/.source/*": "./.source/*",
-    },
   },
 };
 

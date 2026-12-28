@@ -25,13 +25,12 @@ import {
   Position,
   ReactFlow,
   ReactFlowProvider,
-  applyNodeChanges,
   getViewportForBounds,
   useNodeConnections,
   useNodesInitialized,
   useReactFlow,
   useViewport,
-  useStore,
+  useViewportStore,
   useUpdateNodeInternals,
   type Connection,
   type Node,
@@ -527,8 +526,8 @@ function CanvasViewport({
     ResourceFlowNode,
     ScaleFlowEdge
   >();
-  const width = useStore((s) => s.width);
-  const height = useStore((s) => s.height);
+  const width = useViewportStore((s) => s.width);
+  const height = useViewportStore((s) => s.height);
   const fit = useCallback(
     (overview: boolean) => {
       if (!adaptive) {
@@ -624,8 +623,8 @@ function Canvas({
   showEdgeLabels = true,
   fitOnOpen = false,
 }: TopologyCanvasProps) {
-  const canvasWidth = useStore((state) => state.width);
-  const canvasHeight = useStore((state) => state.height);
+  const canvasWidth = useViewportStore((state) => state.width);
+  const canvasHeight = useViewportStore((state) => state.height);
   const [sizes, setSizes] = useState(new Map<string, { width: number; height: number }>());
   // Workflow steps and expanded database replicas have explicit, parent-relative coordinates.
   const adaptive =
@@ -857,12 +856,13 @@ function Canvas({
         onNodeMouseEnter={adaptive ? (_, node) => setHoveredNode(node.id) : undefined}
         onNodeMouseLeave={adaptive ? () => setHoveredNode(null) : undefined}
         onNodesChange={(changes) => {
-          setNodes((current) => applyNodeChanges(changes, current));
-          if (!adaptive || !changes.some((c) => c.type === "dimensions")) return;
+          setNodes((current) => changes.applyTo(current));
+          const measured = changes.getByType("dimensions");
+          if (!adaptive || !measured.length) return;
           setSizes((current) => {
             let next = current;
-            for (const c of changes) {
-              if (c.type !== "dimensions" || !c.dimensions) continue;
+            for (const c of measured) {
+              if (!c.dimensions) continue;
               const old = current.get(c.id);
               const { width, height } = c.dimensions;
               if (!width || !height || (old?.width === width && old.height === height)) continue;

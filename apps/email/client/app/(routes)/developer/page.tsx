@@ -1,4 +1,5 @@
-import { Github, Book, Users, Terminal, Code2, Webhook, ArrowRight, ArrowLeft } from 'lucide-react';
+import { Book, Users, Terminal, Code2, Webhook, ArrowRight, ArrowLeft } from 'lucide-react';
+import { GitHub } from '@/components/icons/icons';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { useNavigate } from 'react-router';
@@ -18,10 +19,10 @@ const developerResources = [
     title: 'GitHub',
     description: 'Open source repositories',
     details: 'Access our source code, contribute, and track issues.',
-    icon: Github,
+    icon: GitHub,
     href: 'https://github.com',
     linkText: 'View Repository',
-    color: 'text-purple-500',
+    color: 'fill-current text-purple-500',
     bgColor: 'bg-purple-500/10',
   },
   {

@@ -37,6 +37,7 @@ export class BullMQJobRunner implements JobRunner {
   private recurringWorker: Worker<{ jobId: string }> | null = null;
   private readonly recurringCallbacks = new Map<string, () => Promise<void>>();
   private started = false;
+  private legacyDiscarded: Promise<void> | null = null;
 
   private getConnection(): IORedis {
     if (!this.connection) {
@@ -177,36 +178,49 @@ export class BullMQJobRunner implements JobRunner {
     const pattern = parseCron(opts.cronExpression).toString();
     this.recurringCallbacks.set(opts.jobId, opts.onTick);
 
-    // Remove any existing repeatable with the same jobId so cron edits
-    // take effect. BullMQ stores repeatables under an opaque hashed key
-    // and getRepeatableJobs() reports the job name, not the id (its `id`
-    // is null/undefined), so match on the name — scheduleRecurring adds
-    // the job under its jobId as the name.
-    const repeatables = await this.recurringQueue.getRepeatableJobs();
-    for (const r of repeatables) {
-      if (r.name === opts.jobId) {
-        await this.recurringQueue.removeRepeatableByKey(r.key);
-      }
-    }
-
-    await this.recurringQueue.add(
+    // The scheduler is keyed by jobId, so a cron edit replaces the old schedule.
+    await this.discardLegacyRepeatables(this.recurringQueue);
+    await this.recurringQueue.upsertJobScheduler(
       opts.jobId,
-      { jobId: opts.jobId },
-      {
-        jobId: opts.jobId,
-        repeat: { pattern },
-        attempts: 1,
-      },
+      { pattern },
+      { name: opts.jobId, data: { jobId: opts.jobId }, opts: { attempts: 1 } },
     );
   }
 
   async removeRecurring(jobId: string): Promise<void> {
     this.recurringCallbacks.delete(jobId);
     if (!this.recurringQueue) return;
-    const repeatables = await this.recurringQueue.getRepeatableJobs();
-    for (const r of repeatables) {
-      if (r.name === jobId) await this.recurringQueue.removeRepeatableByKey(r.key);
-    }
+    await this.discardLegacyRepeatables(this.recurringQueue);
+    await this.recurringQueue.removeJobScheduler(jobId);
+  }
+
+  /**
+   * BullMQ 6 refuses the repeatable jobs that BullMQ 5 left in Redis and has no
+   * API to remove them. Every schedule is registered again at boot, so drop the
+   * old entries and the next run each of them had queued. Job schedulers share
+   * the same sorted set; only they carry an iteration count (`ic`).
+   */
+  private discardLegacyRepeatables(queue: Queue<{ jobId: string }>): Promise<void> {
+    this.legacyDiscarded ??= (async () => {
+      const redis = this.getConnection();
+      const repeat = queue.toKey("repeat");
+      const entries = await redis.zrange(repeat, 0, -1, "WITHSCORES");
+      for (let i = 0; i < entries.length; i += 2) {
+        const key = entries[i]!;
+        if (await redis.hexists(`${repeat}:${key}`, "ic")) continue;
+        const nextRun = `repeat:${key}:${entries[i + 1]}`;
+        await redis
+          .multi()
+          .zrem(queue.toKey("delayed"), nextRun)
+          .del(queue.toKey(nextRun), `${repeat}:${key}`)
+          .zrem(repeat, key)
+          .exec();
+      }
+    })().catch((error) => {
+      this.legacyDiscarded = null;
+      throw error;
+    });
+    return this.legacyDiscarded;
   }
 
   describe(): string {

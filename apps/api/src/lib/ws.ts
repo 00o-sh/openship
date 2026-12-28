@@ -1,35 +1,31 @@
 /**
- * WebSocket helpers - a thin wrapper around @hono/node-ws.
+ * WebSocket helpers - a thin wrapper around @hono/node-server's own
+ * WebSocket support.
  *
- * The handshake `upgradeWebSocket` factory is bound to a specific Hono
- * instance, and that binding must happen AFTER `app.ts` has finished
- * constructing the Hono instance. To avoid an import cycle (this file
- * would otherwise pull `app` from `../app`, but `../app` is mid-load
- * when route modules first import this file), we use a deferred init:
- *
- *   1. `app.ts`: `setupWebSocket(app)` immediately after `new Hono()`.
- *   2. Route modules: `upgradeWebSocket(...)` at module load — safe
- *      because step 1 already ran.
- *   3. `index.ts`: `injectWebSocket(server)` after `serve()` returns
- *      the http.Server handle.
+ *   1. Route modules: `upgradeWebSocket(...)` at module load.
+ *   2. `server.ts`: pass `webSocketServer` to `serve()`, which completes
+ *      the handshake for every route that asked for an upgrade.
  */
 import {
   currentErrorContext,
   withErrorContext,
 } from "@repo/core/diagnostics/node";
 import { reportError } from "@repo/core/diagnostics";
-import { createNodeWebSocket } from "@hono/node-ws";
-import type { Hono, Context } from "hono";
+import { upgradeWebSocket as nodeUpgrade } from "@hono/node-server";
+import type { Context } from "hono";
 import { trackBackgroundWork } from "@repo/platform/engine/lib/background-work";
-import type { WSContext, WSEvents } from "hono/ws";
-import type WebSocket from "ws";
+import type { UpgradeWebSocket, WSContext, WSEvents } from "hono/ws";
+import { WebSocketServer, type WebSocket } from "ws";
 
-type NodeWs = ReturnType<typeof createNodeWebSocket>;
-type UpgradeFn = NodeWs["upgradeWebSocket"];
-type InjectFn = NodeWs["injectWebSocket"];
+export const webSocketServer = new WebSocketServer({ noServer: true });
 
-let _upgrade: UpgradeFn | null = null;
-let _inject: InjectFn | null = null;
+// The adapter types only the socket methods it uses; `webSocketServer` always
+// hands it a real `ws` socket.
+const upgrade = nodeUpgrade as unknown as UpgradeWebSocket<
+  WebSocket,
+  { onError: (error: unknown) => void }
+>;
+
 let accepting = true;
 const connections = new Set<WSContext>();
 
@@ -43,23 +39,11 @@ export function closeControllerSockets(): void {
   connections.clear();
 }
 
-export function setupWebSocket(app: Hono): void {
-  if (_upgrade) return; // idempotent — guards against re-init in HMR
-  const ws = createNodeWebSocket({ app });
-  _upgrade = ws.upgradeWebSocket;
-  _inject = ws.injectWebSocket;
-}
-
 export function upgradeWebSocket(
   factory: (c: Context) => WSEvents<WebSocket> | Promise<WSEvents<WebSocket>>,
   options?: { onError: (error: unknown) => void },
 ) {
-  if (!_upgrade) {
-    throw new Error(
-      "[ws] upgradeWebSocket called before setupWebSocket(app) - check that app.ts initializes WS before mounting routes.",
-    );
-  }
-  return _upgrade(async (c) => {
+  return upgrade(async (c) => {
     const hooks = await factory(c);
     const context = currentErrorContext();
     const invoke = (name: string, work: () => unknown) => {
@@ -108,10 +92,3 @@ export function upgradeWebSocket(
     };
   }, options);
 }
-
-export const injectWebSocket: InjectFn = ((server) => {
-  if (!_inject) {
-    throw new Error("[ws] injectWebSocket called before setupWebSocket(app).");
-  }
-  return _inject(server);
-}) as InjectFn;

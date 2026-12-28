@@ -303,7 +303,7 @@ describe("Oblien Docker byte transport", () => {
         socket.write(payload);
         return;
       }
-      received.push(data); size += data.length;
+      received.push(data as Buffer); size += data.length;
       if (size === payload.length) complete();
     });
     socket.write("POST /exec/1/start HTTP/1.1\r\nHost: docker\r\nConnection: Upgrade\r\nUpgrade: tcp\r\nContent-Length: 0\r\n\r\n");

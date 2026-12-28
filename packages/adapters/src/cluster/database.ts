@@ -39,7 +39,7 @@ export const DATABASE_IMAGES = {
 } as const;
 export const postgresDatabaseImage = (config: ClusterDatabaseConfig) =>
   clusterPostgresVersion(config) === "18"
-    ? "ghcr.io/cloudnative-pg/postgresql:18.4@sha256:6138f19539304b585c6cafd1af82ca407f184139459a8e06f0880df4556d3588"
+    ? "ghcr.io/cloudnative-pg/postgresql:18.6@sha256:899d3ed526b659d77935dde0e6bf2d69dbbf17d3d8c6486ca8cfd04bd3c18533"
     : DATABASE_IMAGES.postgres;
 export const clusterDatabaseNamespace = (id: string) =>
   `os-db-${createHash("sha256").update(id).digest("hex").slice(0, 24)}`;

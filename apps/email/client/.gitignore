@@ -53,3 +53,6 @@ next-env.d.ts
 
 # Generated and maintained by the Inlang SDK.
 /project.inlang/.gitignore
+
+# paraglide
+/project.inlang/cache/

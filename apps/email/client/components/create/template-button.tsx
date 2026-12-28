@@ -128,7 +128,7 @@ const TemplateButtonComponent: React.FC<TemplateButtonProps> = ({
     if (!editor) return;
     
     if (template.subject) setSubject(template.subject);
-    if (template.body) editor.commands.setContent(template.body, false);
+    if (template.body) editor.commands.setContent(template.body, { emitUpdate: false });
     if (template.to) setRecipients('to', template.to);
     if (template.cc) setRecipients('cc', template.cc);
     if (template.bcc) setRecipients('bcc', template.bcc);

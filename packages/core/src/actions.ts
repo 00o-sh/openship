@@ -1,6 +1,6 @@
 /** Shared Actions protocol. The controller owns scheduling; a worker executes one job. */
 export const ACTIONS_PROTOCOL_VERSION = 1;
-export const ACTIONS_ENGINE_VERSION = "0.2.89";
+export const ACTIONS_ENGINE_VERSION = "0.2.99";
 export const ACTIONS_MAX_JOBS = 256;
 export const ACTIONS_MAX_WORKFLOW_BYTES = 256 * 1024;
 export const ACTIONS_MAX_LOG_BYTES = 8 * 1024 * 1024;

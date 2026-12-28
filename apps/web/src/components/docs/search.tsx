@@ -2,8 +2,7 @@
 
 import { useRef } from "react";
 import { Icon } from "@repo/ui/icons";
-import { useDocsSearch } from "fumadocs-core/search/client";
-import { fetchClient } from "fumadocs-core/search/client/fetch";
+import { useFetchSearch } from "fumadocs-core/search/client";
 import { useI18n } from "fumadocs-ui/contexts/i18n";
 import {
   SearchDialog,
@@ -20,7 +19,7 @@ import {
 /** Keep Fumadocs' search, results and keyboard handling in the shared docs shell. */
 export function DocsSearch(props: SharedProps) {
   const { locale } = useI18n();
-  const search = useDocsSearch({ client: fetchClient({ locale }) });
+  const search = useFetchSearch({ locale });
   const returnFocus = useRef<HTMLElement | null>(null);
 
   return (

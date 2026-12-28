@@ -31,6 +31,15 @@ describe("instance-owned database composition", () => {
     await expect(a.user.findById("same-user")).rejects.toThrow();
   });
 
+  it("keeps the embedded engine able to open databases created by earlier releases", async () => {
+    // PGlite 0.4 keeps its data in another database and 0.5 moved to PostgreSQL 18, so an existing
+    // install would come up empty or not at all. Raising PGlite needs a data conversion first.
+    const { rows } = await second.db.execute<{ database: string; major: number }>(
+      "SELECT current_database() AS database, current_setting('server_version_num')::int / 10000 AS major",
+    ) as unknown as { rows: { database: string; major: number }[] };
+    expect(rows).toEqual([{ database: "template1", major: 17 }]);
+  });
+
   it("requires explicit valid storage instead of falling back to the user's default database", async () => {
     await expect(createDatabase({ driver: "pglite" })).rejects.toThrow("dataDir");
     await expect(createDatabase({ driver: "pg", url: "invalid" })).rejects.toThrow("PostgreSQL");

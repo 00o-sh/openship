@@ -3,7 +3,7 @@
 import { X } from 'lucide-react';
 import { MailIcon } from '@/components/icons/mail-icons';
 import { useState, useRef, useMemo, useImperativeHandle, useId, type Ref } from 'react';
-import { useController, type Control } from 'react-hook-form';
+import { useController, type Control, type FieldPath, type FieldValues } from 'react-hook-form';
 import { useTRPC } from '@/providers/query-provider';
 import { useQuery } from '@tanstack/react-query';
 import { useDebounce } from '@/hooks/use-debounce';
@@ -62,30 +62,29 @@ export interface RecipientField {
   commit: () => boolean;
 }
 
-interface RecipientAutosuggestProps {
+interface RecipientAutosuggestProps<Input extends FieldValues, Output> {
   ref?: Ref<RecipientField>;
-  control: Control<any>;
-  name: string;
+  control: Control<Input, unknown, Output>;
+  name: FieldPath<Input>;
   placeholder?: string;
   className?: string;
   disabled?: boolean;
 }
 
-export function RecipientAutosuggest({
+export function RecipientAutosuggest<Input extends FieldValues, Output>({
   ref,
   control,
   name,
   placeholder = 'Enter email',
   className,
   disabled = false,
-}: RecipientAutosuggestProps) {
+}: RecipientAutosuggestProps<Input, Output>) {
 
   const {
     field: { value, onChange: onRecipientsChange, onBlur },
   } = useController({
     control,
     name,
-    defaultValue: [],
   });
 
   const recipients: string[] = value ?? [];

@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 # ─── Dependencies ───────────────────────────────────────
 # Pinned to .bun-version — reproducible official images.
-FROM oven/bun:1.4.4@sha256:1d22548f177f4ff38e0c15baa3c2c46c6c2060ba2d1bc573bb4720b407548f1d AS dependencies
+FROM oven/bun:1.5.0@sha256:01967713f1169462f5d7a800801b3371a1061262bb44b9425a9049cee5d8eed8 AS dependencies
 WORKDIR /app
 
 COPY package.json bun.lock bunfig.toml pnpm-workspace.yaml ./
@@ -28,7 +28,7 @@ RUN cd apps/dashboard && bun run build
 
 # Keep the glibc runtime compatible with native packages selected by Bun.
 # ─── Production stage ──────────────────────────────────
-FROM node:22.23.4-bookworm-slim@sha256:de170b39439eb0e5a3444ad7d60b015614a381e10fecae2e30ec9e735122f38d AS runner
+FROM node:24.24.0-bookworm-slim@sha256:57701ab7c5e907b8a28c043c4ae5dad66156fc2016bc05602f07d688cf2c0202 AS runner
 WORKDIR /app
 
 COPY --from=builder /app/apps/dashboard/.next/standalone ./

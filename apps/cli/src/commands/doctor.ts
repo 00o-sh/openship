@@ -302,7 +302,8 @@ async function interactiveDoctor(): Promise<void> {
       sp.start("Restarting");
       const r = restartService();
       const up = r.restarted ? await waitApiHealthy(45) : false;
-      sp.stop(r.restarted && up ? chalk.green("Restarted and healthy.") : chalk.yellow(r.detail), r.restarted && up ? 0 : 1);
+      if (r.restarted && up) sp.stop(chalk.green("Restarted and healthy."));
+      else sp.error(chalk.yellow(r.detail));
       continue;
     }
     if (action === "host-control") {

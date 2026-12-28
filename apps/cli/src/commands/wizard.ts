@@ -96,12 +96,12 @@ import { headlessProvision, type InstallInputs } from "../lib/instance-provision
 declare const __CLI_VERSION__: string;
 
 /** Exit cleanly on Ctrl-C / Esc; otherwise narrow away clack's cancel symbol. */
-function ensure<T>(value: T | symbol): T {
+function ensure<T>(value: T): Exclude<T, symbol> {
   if (isCancel(value)) {
     cancel("Setup cancelled.");
     process.exit(0);
   }
-  return value as T;
+  return value as Exclude<T, symbol>;
 }
 
 const SLUG_RE = /^[a-z0-9]([a-z0-9-]*[a-z0-9])?$/;
@@ -213,7 +213,7 @@ async function connectOpenshipCloud(port: string, token?: string): Promise<{ ema
   }
 
   if (!code) {
-    s.stop("Openship Cloud wasn't authorized in time — re-run the connect step to try again.", 1);
+    s.error("Openship Cloud wasn't authorized in time — re-run the connect step to try again.");
     return null;
   }
   s.stop("Authorized.");
@@ -222,7 +222,7 @@ async function connectOpenshipCloud(port: string, token?: string): Promise<{ ema
   linking.start("Linking this instance to Openship Cloud");
   const res = await internalPost(port, "/api/system/cloud-connect", { code, codeVerifier: verifier }, token);
   if (!res.ok) {
-    linking.stop(`Couldn't link Openship Cloud: ${res.data?.error || "failed"}`, 1);
+    linking.error(`Couldn't link Openship Cloud: ${res.data?.error || "failed"}`);
     return null;
   }
   linking.stop(`Connected to Openship Cloud${res.data?.email ? ` as ${res.data.email}` : ""}.`);
@@ -526,7 +526,7 @@ export async function runWizard(): Promise<void> {
       publicHost = detected;
       return detected;
     }
-    sp.stop("Couldn't detect the public IP automatically.", 1);
+    sp.error("Couldn't detect the public IP automatically.");
     publicHost = ensure(
       await text({
         message: "This server's public IP or hostname",
@@ -762,7 +762,7 @@ export async function runWizard(): Promise<void> {
       dl.stop("Openship dist ready.");
     } catch (e) {
       observeCaughtError(e, "cli/commands/wizard");
-      dl.stop(`Couldn't pull the Openship dist: ${(e as Error).message}`, 1);
+      dl.error(`Couldn't pull the Openship dist: ${(e as Error).message}`);
       log.info("Check your network / that this release published its dashboard asset, then re-run `openship`.");
       process.exit(1);
     }
@@ -926,7 +926,7 @@ export async function runWizard(): Promise<void> {
       );
     } catch (e) {
       observeCaughtError(e, "cli/commands/wizard");
-      s.stop("Couldn't install the service.", 1);
+      s.error("Couldn't install the service.");
       log.error((e as Error).message);
       log.info("Run `openship up --foreground` to run it attached and see the error.");
       process.exit(1);
@@ -935,7 +935,7 @@ export async function runWizard(): Promise<void> {
   }
 
   if (!(await waitHealthy(started.port))) {
-    s.stop("Openship didn't become healthy in time.", 1);
+    s.error("Openship didn't become healthy in time.");
     if (method === "compose" && edgeAction && (await rollbackHostEdge())) {
       log.warn("Restored the previous proxy on 80/443 — your existing sites are serving again.");
     }
@@ -1060,7 +1060,7 @@ export async function runWizard(): Promise<void> {
   s.message("Creating your admin account");
   const adminRes = await bootstrapAdmin(started.port, admin);
   if (!adminRes.ok) {
-    s.stop(`Couldn't create the admin account: ${adminRes.message}`, 1);
+    s.error(`Couldn't create the admin account: ${adminRes.message}`);
     process.exit(1);
   }
   if (adminRes.message === "already-exists") {
@@ -1077,7 +1077,7 @@ export async function runWizard(): Promise<void> {
       password: admin.password,
     });
     if (!rr.ok) {
-      s.stop(`Couldn't set your admin login: ${rr.data?.error || "failed"}`, 1);
+      s.error(`Couldn't set your admin login: ${rr.data?.error || "failed"}`);
       process.exit(1);
     }
   }
@@ -1194,7 +1194,7 @@ export async function runWizard(): Promise<void> {
         liveUrl = res.data.url ?? liveUrl;
         if (done) s2.stop(`HTTPS ready: ${liveUrl}`);
         else {
-          s2.stop("HTTPS certificate was not issued", 1);
+          s2.error("HTTPS certificate was not issued");
           failHttpsSetup(
             detail
               ? `HTTPS certificate for ${domainPlan.hostname} was not issued: ${detail}`
