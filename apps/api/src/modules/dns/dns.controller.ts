@@ -14,7 +14,7 @@ export async function listCredentials(c: Context) {
   });
 }
 export async function inspectRoute(c: Context) {
-  return c.json(await operationData(c, operations().inspectRoute(operationContext(c), await c.req.json())));
+  return c.json(await operationData(c, operations().inspectRoute(operationContext(c), await c.req.json<any>())));
 }
 export async function listCredentialZones(c: Context) {
   return c.json({
@@ -34,7 +34,7 @@ export async function addCredential(c: Context) {
     {
       data: await operationData(
         c,
-        operations().addCredential(operationContext(c), await c.req.json()),
+        operations().addCredential(operationContext(c), await c.req.json<any>()),
       ),
     },
     201,
@@ -47,7 +47,7 @@ export async function removeCredential(c: Context) {
 }
 export async function verifyZone(c: Context) {
   return c.json(
-    await operationData(c, operations().verifyZone(operationContext(c), await c.req.json())),
+    await operationData(c, operations().verifyZone(operationContext(c), await c.req.json<any>())),
   );
 }
 
@@ -63,12 +63,12 @@ export async function listIngressConnections(c: Context) {
 }
 export async function discoverIngress(c: Context) {
   return c.json(
-    await operationData(c, operations().discoverIngress(operationContext(c), await c.req.json())),
+    await operationData(c, operations().discoverIngress(operationContext(c), await c.req.json<any>())),
   );
 }
 export async function connectIngress(c: Context) {
   return c.json(
-    await operationData(c, operations().connectIngress(operationContext(c), await c.req.json())),
+    await operationData(c, operations().connectIngress(operationContext(c), await c.req.json<any>())),
     202,
   );
 }
@@ -93,7 +93,7 @@ export async function getDomainIngress(c: Context) {
   );
 }
 export async function setDomainIngress(c: Context) {
-  const body = await c.req.json();
+  const body = await c.req.json<any>();
   return c.json(
     await operationData(
       c,
@@ -104,7 +104,7 @@ export async function setDomainIngress(c: Context) {
 }
 
 export async function updateIngress(c: Context) {
-  const body = await c.req.json();
+  const body = await c.req.json<any>();
   return c.json(
     await operationData(
       c,

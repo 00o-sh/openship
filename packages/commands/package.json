@@ -7,5 +7,5 @@
   "types": "src/index.ts",
   "exports": { ".": "./src/index.ts" },
   "scripts": { "lint": "tsc --noEmit", "test": "bun test" },
-  "devDependencies": { "typescript": "^5.9.3", "@types/bun": "latest" }
+  "devDependencies": { "typescript": "^6.0.3", "@types/bun": "latest" }
 }

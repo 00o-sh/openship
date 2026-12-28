@@ -22,7 +22,7 @@ jobs:
       # Native engine fixtures run Node workers; keep their runtime explicit
       # instead of inheriting whichever Node version the runner image adds.
       - name: Setup native test runtime
-        uses: actions/setup-node@v6
+        uses: actions/setup-node@v7
         with:
           node-version-file: '.nvmrc'
 

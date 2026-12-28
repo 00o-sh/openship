@@ -5,7 +5,7 @@ import {
 } from "@actions/workflow-parser";
 import { parseDocument } from "yaml";
 import { isDeepStrictEqual } from "node:util";
-import cronParser, { type CronFields } from "cron-parser";
+import { CronExpressionParser, type CronFieldCollection } from "cron-parser";
 import {
   ACTIONS_MAX_JOBS,
   ACTIONS_MAX_WORKFLOW_BYTES,
@@ -31,35 +31,45 @@ function unsupported(field: string): never {
 }
 
 function hasShortScheduleGap(cron: string): boolean {
-  const fields = cronParser.parseExpression(cron, { tz: "UTC" }).fields;
+  let fields: CronFieldCollection;
+  try {
+    fields = CronExpressionParser.parse(cron, { tz: "UTC" }).fields;
+  } catch (error) {
+    // A valid schedule whose dates never occur, such as April 31, never runs.
+    if (error instanceof Error && /explicit day of month/.test(error.message)) return false;
+    throw error;
+  }
   // The parser sorts each field. Overlapping list entries still fire only once.
-  const minutes = [...new Set(fields.minute)];
+  const minutes = [...new Set<number>(fields.minute.values)];
   if (minutes.some((minute, index) => index > 0 && minute - minutes[index - 1]! < 5)) return true;
   // 58 then 00 is two minutes apart only when both of those hours actually run.
   const wrap = 60 + minutes[0]! - minutes[minutes.length - 1]!;
   if (wrap >= 5) return false;
 
-  const hours = new Set<number>(fields.hour);
-  const adjacent = fields.hour.some((hour) => hours.has(hour + 1));
+  const hours = new Set<number>(fields.hour.values);
+  const adjacent = fields.hour.values.some((hour) => hours.has(hour + 1));
   const midnight = hours.has(23) && hours.has(0);
   if (!adjacent && !midnight) return false;
   // `#` is kept off the field list. An absent value is NaN and does not filter.
   return calendarHasShortGap(fields, Number(cron.split("#")[1]), adjacent);
 }
 
-function calendarHasShortGap(fields: CronFields, occurrence: number, adjacent: boolean): boolean {
-  const months = new Set<number>(fields.month);
-  const days = new Set<number | string>(fields.dayOfMonth);
-  const weekdays = new Set<number | string>(fields.dayOfWeek);
+function calendarHasShortGap(
+  fields: CronFieldCollection,
+  occurrence: number,
+  adjacent: boolean,
+): boolean {
+  const months = new Set<number>(fields.month.values);
+  const days = new Set<number | string>(fields.dayOfMonth.values);
+  const weekdays = new Set<number | string>(fields.dayOfWeek.values);
   const lastWeekday = new Set<number>();
-  for (const value of fields.dayOfWeek as readonly (number | string)[]) {
+  for (const value of fields.dayOfWeek.values as readonly (number | string)[]) {
     if (typeof value !== "string" || !value.includes("L")) continue;
     const weekday = Number.parseInt(value, 10) % 7;
     if (!Number.isNaN(weekday)) lastWeekday.add(weekday);
   }
-  // `*` stores Sunday as both 0 and 7, so a real wildcard has length 8.
-  const anyWeekday = fields.dayOfWeek.length === 8;
-  // cron-parser's own wildcard test. February stays 29 in a common year too.
+  const anyWeekday = fields.dayOfWeek.isWildcard;
+  const anyDay = fields.dayOfMonth.isWildcard;
   const monthDays = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
 
   // Every UTC calendar is one of these: leap or common, any weekday on January 1.
@@ -72,7 +82,6 @@ function calendarHasShortGap(fields: CronFields, occurrence: number, adjacent: b
         const month = (index % 12) + 1;
         const listed = monthDays[month - 1]!;
         const length = month === 2 ? february : listed;
-        const anyDay = fields.dayOfMonth.length >= listed;
         const limit = index === 12 ? 1 : length;
         for (let day = 1; day <= limit; day++) {
           const byDate = days.has(day) || (day === length && days.has("L"));

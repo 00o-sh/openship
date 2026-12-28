@@ -4,12 +4,10 @@ import { AutoComplete } from '@/components/create/editor-autocomplete';
 import { defaultExtensions } from '@/components/create/extensions';
 import Emoji, { gitHubEmojis } from '@tiptap/extension-emoji';
 import { FileHandler } from '@tiptap/extension-file-handler';
-import Placeholder from '@tiptap/extension-placeholder';
-import { Plugin, PluginKey } from '@tiptap/pm/state';
-import { TextSelection } from 'prosemirror-state';
+import { Placeholder } from '@tiptap/extensions';
+import { Plugin, PluginKey, TextSelection } from '@tiptap/pm/state';
 import { inlineImageTypes, readInlineImage } from '@/lib/image-compression';
 import { toast } from 'sonner';
-import { Markdown } from 'tiptap-markdown';
 import { isObjectType } from 'remeda';
 import { cn } from '@/lib/utils';
 
@@ -170,7 +168,6 @@ const useComposeEditor = ({
 
   const extensions = [
     ...defaultExtensions,
-    Markdown,
     FileHandler.configure({
       allowedMimeTypes: inlineImageTypes,
       onDrop: (editor, files, position) => void insertImages(editor, files, position),

@@ -149,7 +149,7 @@ export async function createDomainHandler(c: Context) {
     return c.json({ error: "Server not found" }, 404);
   }
   const namespace = workerTenant(c);
-  const input = parseInput(MailRequestSchemas.createDomain, await c.req.json());
+  const input = parseInput(MailRequestSchemas.createDomain, await c.req.json<any>());
   try {
     const { row, dnsWarning } = await createDomain(serverId, input, namespace);
     const warning = namespace && dnsWarning
@@ -176,7 +176,7 @@ export async function updateDomainHandler(c: Context) {
   }
   const domain = c.req.param("domain");
   if (!domain) return c.json({ error: "domain required" }, 400);
-  const body = await c.req.json();
+  const body = await c.req.json<any>();
   try {
     const row = await updateDomain(serverId, domain, {
       description: body.description != null ? String(body.description) : undefined,
@@ -341,7 +341,7 @@ export async function putOutboundRelayHandler(c: Context) {
 }
 
 async function saveOutboundRelay(c: Context, serverId: string) {
-  const body = await c.req.json();
+  const body = await c.req.json<any>();
   // Unknown ids become `custom`, which requires an explicit host — so a bad id
   // fails validation loudly instead of quietly relaying somewhere unintended.
   const provider = isRelayProviderId(body.provider) ? body.provider : "custom";
@@ -533,7 +533,7 @@ export async function createMailboxHandler(c: Context) {
   if (!(await isServerInOrg(ctx, serverId))) {
     return c.json({ error: "Server not found" }, 404);
   }
-  const body = await c.req.json();
+  const body = await c.req.json<any>();
   try {
     const row = await createMailbox(serverId, {
       localPart: String(body.localPart ?? ""),
@@ -563,7 +563,7 @@ export async function updateMailboxHandler(c: Context) {
   }
   const email = c.req.param("email");
   if (!email) return c.json({ error: "email required" }, 400);
-  const body = await c.req.json();
+  const body = await c.req.json<any>();
   try {
     const row = await updateMailbox(serverId, email, {
       name: body.name != null ? String(body.name) : undefined,
@@ -683,7 +683,7 @@ export async function createAliasHandler(c: Context) {
   if (!(await isServerInOrg(ctx, serverId))) {
     return c.json({ error: "Server not found" }, 404);
   }
-  const body = await c.req.json();
+  const body = await c.req.json<any>();
   try {
     const row = await createAlias(serverId, {
       domain: String(body.domain ?? ""),
@@ -718,7 +718,7 @@ export async function updateAliasHandler(c: Context) {
   if (!idParam || !Number.isInteger(id)) {
     return c.json({ error: "id must be an integer" }, 400);
   }
-  const body = await c.req.json();
+  const body = await c.req.json<any>();
   if (body.active == null) {
     return c.json({ error: "active is required" }, 400);
   }
@@ -796,7 +796,7 @@ export async function sendTestEmailHandler(c: Context) {
   if (!(await isServerInOrg(ctx, serverId))) {
     return c.json({ error: "Server not found" }, 404);
   }
-  const body = await c.req.json();
+  const body = await c.req.json<any>();
   try {
     const result = await sendTestEmail(serverId, {
       to: String(body.to ?? ""),
@@ -947,7 +947,7 @@ export async function banFail2banIpHandler(c: Context) {
   if (rejected) return rejected;
   const serverId = param(c, "serverId");
   try {
-    const body = parseInput(MailRequestSchemas.fail2banBan, await c.req.json());
+    const body = parseInput(MailRequestSchemas.fail2banBan, await c.req.json<any>());
     const result = await banFail2banIp(serverId, body.ip, body.jail);
     return c.json(result);
   } catch (err) {
@@ -961,7 +961,7 @@ export async function unbanFail2banIpHandler(c: Context) {
   if (rejected) return rejected;
   const serverId = param(c, "serverId");
   try {
-    const body = parseInput(MailRequestSchemas.fail2banUnban, await c.req.json());
+    const body = parseInput(MailRequestSchemas.fail2banUnban, await c.req.json<any>());
     const result = await unbanFail2banIp(serverId, body.ip, body.jail);
     return c.json(result);
   } catch (err) {

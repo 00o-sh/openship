@@ -23,7 +23,9 @@ vi.mock("bullmq", async (importOriginal) => {
     const instance = new actual.QueueBase(
       name,
       options,
-      OfflineConnection as unknown as typeof actual.RedisConnection,
+      actual.createRedisBackendFactory({
+        Connection: OfflineConnection as unknown as typeof actual.RedisConnection,
+      }),
     );
     observed.queues.push(instance);
     return instance;
@@ -68,7 +70,7 @@ describe("backup queue namespace compatibility", () => {
     for (const queue of observed.queues) {
       expect(queue.qualifiedName).toBe(`bull:${queue.name}`);
       expect(queue.clientName()).toBe(`bull:${Buffer.from(queue.name).toString("base64")}`);
-      expect(queue.opts.prefix).toBe("bull");
+      expect(queue.toKey("wait")).toBe(`bull:${queue.name}:wait`);
     }
   });
 

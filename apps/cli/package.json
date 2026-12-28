@@ -41,29 +41,29 @@
     "clean": "rm -rf dist .turbo node_modules README.md"
   },
   "dependencies": {
-    "@bomb.sh/tab": "^0.0.22",
-    "@clack/prompts": "^0.11.0",
+    "@bomb.sh/tab": "^0.0.24",
+    "@clack/prompts": "^1.9.0",
     "@repo/adapters": "workspace:*",
     "@repo/core": "workspace:*",
     "@repo/contracts": "workspace:*",
     "@repo/onboarding": "workspace:*",
     "@repo/sdk": "workspace:*",
-    "chalk": "^5.6.2",
-    "commander": "^14.0.3",
+    "chalk": "^6.0.1",
+    "commander": "^15.1.0",
     "dockerode": "^5.0.1",
-    "open": "^10.2.0",
-    "ora": "^9.3.0",
+    "open": "^11.0.4",
+    "ora": "^10.0.0",
     "ssh2": "^2.0.0",
-    "ws": "^8.21.3",
+    "ws": "^8.23.4",
     "@repo/commands": "workspace:*"
   },
   "devDependencies": {
-    "@types/node": "^22.13.0",
-    "@types/ws": "^8.18.1",
-    "tsx": "^4.21.0",
-    "tsup": "^8.5.1",
-    "typescript": "^5.9.3",
-    "vitest": "^4.1.12"
+    "@types/node": "^26.6.12",
+    "@types/ws": "^8.18.2",
+    "tsx": "^4.23.16",
+    "tsup": "^9.0.0",
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.2"
   },
   "private": true
 }

@@ -1,14 +1,22 @@
 "use client";
 
-import { ControlButton, Controls, useReactFlow, useStore } from "@xyflow/react";
+import {
+  ControlButton,
+  Controls,
+  useOptionsStore,
+  useReactFlow,
+  useViewportStore,
+} from "@xyflow/react";
 import { Icon } from "@repo/ui/icons";
 
 /** React Flow owns viewport changes and limits; the buttons use our icon catalog. */
 export function NetworkViewControls() {
   const { zoomIn, zoomOut, fitView } = useReactFlow();
-  const maxZoomReached = useStore((state) => state.transform[2] >= state.maxZoom);
-  const minZoomReached = useStore((state) => state.transform[2] <= state.minZoom);
-  const labels = useStore((state) => state.ariaLabelConfig);
+  const maxZoom = useOptionsStore((state) => state.maxZoom);
+  const minZoom = useOptionsStore((state) => state.minZoom);
+  const maxZoomReached = useViewportStore((state) => state.transform[2] >= maxZoom);
+  const minZoomReached = useViewportStore((state) => state.transform[2] <= minZoom);
+  const labels = useOptionsStore((state) => state.ariaLabelConfig);
 
   return (
     <Controls

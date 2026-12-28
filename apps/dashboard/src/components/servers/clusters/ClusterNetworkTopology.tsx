@@ -16,11 +16,11 @@ import {
   getBezierPath,
   useNodesInitialized,
   useReactFlow,
-  useStore,
+  useViewportStore,
   type Edge,
   type EdgeProps,
   type Node,
-  type NodeChange,
+  type NodeChangeset,
   type NodeProps,
 } from "@xyflow/react";
 import type { ClusterNetworkReport } from "@repo/core";
@@ -148,8 +148,8 @@ const edgeTypes = { connection: ConnectionEdgeView };
 
 export function FitNetworkView() {
   const ready = useNodesInitialized();
-  const width = useStore((state) => state.width);
-  const height = useStore((state) => state.height);
+  const width = useViewportStore((state) => state.width);
+  const height = useViewportStore((state) => state.height);
   const { fitView } = useReactFlow();
   useEffect(() => {
     if (ready && width && height) void fitView({ padding: 0.2, maxZoom: 1 });
@@ -181,14 +181,14 @@ export function ClusterNetworkTopology({
   >({});
   // Controlled, read-only nodes still need their measured dimensions retained so
   // viewport fitting works after a container resize or a live status update.
-  const onNodesChange = useCallback((changes: NodeChange<ServerNode>[]) => {
-    const sizes = changes.filter((change) => change.type === "dimensions" && change.dimensions);
+  const onNodesChange = useCallback((changes: NodeChangeset<ServerNode>) => {
+    const sizes = changes.getByType("dimensions");
     if (!sizes.length) return;
     setMeasurements((previous) => {
       const next = { ...previous };
       let changed = false;
       for (const change of sizes) {
-        if (change.type !== "dimensions" || !change.dimensions) continue;
+        if (!change.dimensions) continue;
         const size = change.dimensions;
         if (
           previous[change.id]?.width !== size.width ||

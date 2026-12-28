@@ -119,7 +119,7 @@ type ErrorCode =
 export async function issueTicket(c: Context) {
   const ctx = getRequestContext(c);
 
-  const body = await c.req.json();
+  const body = await c.req.json<any>();
   const serverId = typeof body?.serverId === "string" ? body.serverId : "";
   if (!serverId) return c.json({ error: "serverId required" }, 400);
   const cloud = await prepareCloudTerminal(ctx, "server", serverId);
@@ -292,7 +292,7 @@ export interface ConnState {
   userTerminated: boolean;
 }
 
-// Minimal duck-typed view of the WebSocket the @hono/node-ws handler hands us.
+// Minimal duck-typed view of the WebSocket the @hono/node-server handler hands us.
 interface WSLike {
   send(data: string | ArrayBufferLike | Uint8Array): void;
   close(code?: number, reason?: string): void;
@@ -470,7 +470,7 @@ function buildHandlers(ctx: HandshakeCtx) {
       });
 
       // The WS can go away while we await the host shell and the audit-row
-      // insert — @hono/node-ws registers its 'close' listener as soon as this
+      // insert — @hono/node-server registers its 'close' listener as soon as this
       // async onOpen suspends, so onClose runs against a state that has no
       // sessionId yet. The client never received `ready`, so it holds no
       // resumeToken and can never reattach: parking would strand the shell and

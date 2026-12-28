@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, expect, it, mock } from "bun:test";
+import { afterEach, beforeEach, expect, it } from "bun:test";
 import { createRoot, type Root } from "react-dom/client";
 import { act } from "react";
 import { Window } from "happy-dom";
@@ -7,17 +7,6 @@ let browser: Window;
 let root: Root;
 let container: HTMLElement;
 let MailPanels: typeof import("./mail-panels").MailPanels;
-// Bun selects the package's SSR entry. Exercise its real browser entry in happy-dom.
-mock.module(
-  "react-resizable-panels",
-  () =>
-    import(
-      new URL(
-        "../../node_modules/react-resizable-panels/dist/react-resizable-panels.browser.esm.js",
-        import.meta.url,
-      ).href
-    ),
-);
 
 const globals = new Map<string, PropertyDescriptor | undefined>();
 
@@ -27,7 +16,10 @@ beforeEach(async () => {
     window: browser,
     document: browser.document,
     navigator: browser.navigator,
+    Node: browser.Node,
     HTMLElement: browser.HTMLElement,
+    ResizeObserver: browser.ResizeObserver,
+    DOMRect: browser.DOMRect,
     KeyboardEvent: browser.KeyboardEvent,
     localStorage: browser.localStorage,
     IS_REACT_ACT_ENVIRONMENT: true,
@@ -35,6 +27,8 @@ beforeEach(async () => {
     globals.set(key, Object.getOwnPropertyDescriptor(globalThis, key));
     Object.defineProperty(globalThis, key, { configurable: true, writable: true, value });
   }
+  // happy-dom has no layout engine, and the panels measure themselves in pixels.
+  Object.defineProperty(browser.HTMLElement.prototype, "offsetWidth", { get: () => 1000 });
   ({ MailPanels } = await import("./mail-panels"));
   container = document.createElement("div");
   document.body.append(container);
@@ -74,6 +68,13 @@ async function press(key: string) {
   );
 }
 
+function expectOneFullWidthPanel() {
+  const panels = container.querySelectorAll<HTMLElement>("[data-panel]");
+  expect(panels.length).toBe(1);
+  // The library writes 100% as a flex-grow slightly above 1.
+  expect(Number(panels[0].style.flexGrow)).toBeCloseTo(1, 2);
+}
+
 it("resizes with the keyboard, keeps both panes usable, and restores the split after remount", async () => {
   await render();
   expect(separator().getAttribute("aria-label")).toBe("Resize email list and reading pane");
@@ -81,7 +82,7 @@ it("resizes with the keyboard, keeps both panes usable, and restores the split a
   await press("Home");
   expect(separator().getAttribute("aria-valuenow")).toBe("20");
   await press("ArrowRight");
-  expect(separator().getAttribute("aria-valuenow")).toBe("30");
+  expect(separator().getAttribute("aria-valuenow")).toBe("25");
   await press("End");
   expect(separator().getAttribute("aria-valuenow")).toBe("60");
   await new Promise((resolve) => setTimeout(resolve, 150));
@@ -102,10 +103,10 @@ it("uses the full tablet width for list or message and restores desktop widths a
   await render(false);
   expect(container.querySelector('[role="separator"]') === null).toBe(true);
   expect(container.textContent).toBe("Inbox");
-  expect(container.querySelector("[data-panel]")?.getAttribute("data-panel-size")).toBe("100.0");
+  expectOneFullWidthPanel();
   await render(true);
   expect(container.textContent).toBe("Email body");
-  expect(container.querySelector("[data-panel]")?.getAttribute("data-panel-size")).toBe("100.0");
+  expectOneFullWidthPanel();
   await act(async () => {
     browser.happyDOM.setViewport({ width: 1440, height: 900 });
   });

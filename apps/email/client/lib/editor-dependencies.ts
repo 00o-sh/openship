@@ -1,4 +1,4 @@
-// The composer and Novel must share the same ProseMirror instances.
+// The composer and Tiptap must share the same ProseMirror instances.
 export const editorSharedPackages = [
   "prosemirror-model",
   "prosemirror-state",

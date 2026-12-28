@@ -34,7 +34,7 @@ const limitBody = bodyLimit({
 });
 async function json(c: Context) {
   try {
-    return await c.req.json();
+    return await c.req.json<any>();
   } catch (error) {
     if (error instanceof SyntaxError) throw new ValidationError("Enter a valid support request.");
     throw error;

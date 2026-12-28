@@ -15,25 +15,25 @@ function connectionResponse(c: Context, result: { ok: boolean; message: string; 
   return c.json(result, result.ok ? 200 : result.code === "auth_failed" ? 400 : 502);
 }
 export async function testConnection(c: Context) {
-  return connectionResponse(c, await operationData(c, operations().testConnection(operationContext(c), await c.req.json())));
+  return connectionResponse(c, await operationData(c, operations().testConnection(operationContext(c), await c.req.json<any>())));
 }
 export async function checkServer(c: Context) {
-  const { serverId, ...input } = (await c.req.json()) ?? {};
+  const { serverId, ...input } = (await c.req.json<any>()) ?? {};
   return c.json(await operationData(c, operations().check(operationContext(c), serverId, input)));
 }
 export async function installComponent(c: Context) {
-  const { serverId, ...input } = (await c.req.json()) ?? {};
+  const { serverId, ...input } = (await c.req.json<any>()) ?? {};
   return c.json(await operationData(c, operations().installComponent(operationContext(c), serverId, input)));
 }
 export async function removeComponent(c: Context) {
-  const { serverId, ...input } = (await c.req.json()) ?? {};
+  const { serverId, ...input } = (await c.req.json<any>()) ?? {};
   return c.json(await operationData(c, operations().removeComponent(operationContext(c), serverId, input)));
 }
 export async function scanExposedPorts(c: Context) {
   return c.json(await operationData(c, operations().scanPorts(operationContext(c), param(c, "id"))));
 }
 export async function installRespond(c: Context) {
-  return c.json(await operationData(c, operations().respondToInstall(operationContext(c), await c.req.json())));
+  return c.json(await operationData(c, operations().respondToInstall(operationContext(c), await c.req.json<any>())));
 }
 export async function getInstallSession(c: Context) {
   return c.json(await operationData(c, operations().getInstallSession(operationContext(c), installSessionInput(c))));
@@ -46,7 +46,7 @@ function installSessionInput(c: Context) {
   return { sessionId: sessionId ?? legacyId, serverId: c.req.query("serverId") };
 }
 export async function installStream(c: Context) {
-  const { serverId, ...input } = (await c.req.json()) ?? {};
+  const { serverId, ...input } = (await c.req.json<any>()) ?? {};
   return operationEvents(c, signal => operations().openInstallStream(operationContext(c), serverId, input, { signal }));
 }
 export async function attachInstallStream(c: Context) {
@@ -78,7 +78,7 @@ export async function onboardingTestConnection(c: Context) {
   // targets — never a legitimate remote SSH server, and the highest-value SSRF
   // targets (e.g. 169.254.169.254). Private LAN ranges stay allowed for the
   // authorized local operator; anonymous remote callers are rejected above.
-  const body = await c.req.json();
+  const body = await c.req.json<any>();
   if (isBlockedSshTarget(typeof body?.sshHost === "string" ? body.sshHost.trim() : "")) {
     return c.json({ ok: false, message: "This host is not allowed.", code: "blocked_host" }, 400);
   }

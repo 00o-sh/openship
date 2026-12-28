@@ -1,12 +1,13 @@
 import { createHash } from "node:crypto";
 import type { Context } from "hono";
+import { routePath } from "hono/route";
 import { managedMailNamespacePattern } from "@repo/contracts/managed-mail";
 
 /** Endpoint hints partition quotas; they never authenticate a delivery. The
  * independent per-IP flood ceiling still applies if an attacker rotates them.
  * Do not use delivery IDs (unique per request), query strings or raw secrets. */
 export function webhookSubject(c: Context, clientIp: string): string {
-  const route = c.req.routePath || c.req.path;
+  const route = routePath(c) || c.req.path;
   let identity = "";
   if (/\/incoming\/:id$/.test(route) || /\/chat-apps\/webhooks\/:id$/.test(route)) {
     identity = c.req.param("id") ?? "";

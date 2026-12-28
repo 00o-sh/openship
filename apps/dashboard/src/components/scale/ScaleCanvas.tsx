@@ -16,12 +16,12 @@ import {
   useNodesInitialized,
   useNodesState,
   useReactFlow,
-  useStore,
+  useViewportStore,
   useViewport,
   type Connection,
   type OnDelete,
-  type NodeChange,
-  type EdgeChange,
+  type NodeChangeset,
+  type EdgeChangeset,
   type Viewport,
   type FitViewOptions,
 } from "@xyflow/react";
@@ -167,7 +167,7 @@ function Canvas({
 }: ScaleCanvasProps) {
   const { t } = useI18n();
   const [initialViewport] = useState(defaultViewport);
-  const canvasWidth = useStore((state) => state.width);
+  const canvasWidth = useViewportStore((state) => state.width);
   const inCluster = !!cluster;
   const fitViewOptions = useMemo<FitViewOptions>(
     () => ({
@@ -364,24 +364,24 @@ function Canvas({
     [draft, cluster, topology],
   );
   const handleNodesChange = useCallback(
-    (changes: NodeChange<CanvasNode>[]) => {
+    (changes: NodeChangeset<CanvasNode>) => {
       onNodesChange(changes);
-      const selected = changes.find((change) => change.type === "select" && change.selected);
-      if (selected?.type === "select") onSelect({ type: "node", id: selected.id });
-      const settled = changes.flatMap((change) =>
-        change.type === "position" && change.position && !change.dragging
-          ? [{ id: change.id, position: change.position }]
-          : [],
-      );
+      const selected = changes.getByType("select").find((change) => change.selected);
+      if (selected) onSelect({ type: "node", id: selected.id });
+      const settled = changes
+        .getByType("position")
+        .flatMap((change) =>
+          change.position && !change.dragging ? [{ id: change.id, position: change.position }] : [],
+        );
       if (settled.length) onMove(settled);
     },
     [onNodesChange, onSelect, onMove],
   );
   const handleEdgesChange = useCallback(
-    (changes: EdgeChange<ScaleFlowEdge>[]) => {
+    (changes: EdgeChangeset<ScaleFlowEdge>) => {
       onEdgesChange(changes);
-      const selected = changes.find((change) => change.type === "select" && change.selected);
-      if (selected?.type === "select") onSelect({ type: "edge", id: selected.id });
+      const selected = changes.getByType("select").find((change) => change.selected);
+      if (selected) onSelect({ type: "edge", id: selected.id });
     },
     [onEdgesChange, onSelect],
   );

@@ -20,14 +20,14 @@
   },
   "dependencies": {
     "@repo/core": "workspace:*",
-    "@sinclair/typebox": "^0.34.48",
+    "@sinclair/typebox": "^0.34.52",
     "mindwire": "0.1.61",
     "@repo/commands": "workspace:*"
   },
   "devDependencies": {
-    "@types/node": "^22.13.0",
-    "tsup": "^8.5.1",
-    "typescript": "^5.9.3",
-    "vitest": "^4.1.12"
+    "@types/node": "^26.6.12",
+    "tsup": "^9.0.0",
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.2"
   }
 }

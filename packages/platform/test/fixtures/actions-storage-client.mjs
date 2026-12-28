@@ -1,9 +1,9 @@
 // Run in a child process so test-only TLS trust and toolkit environment never
 // affect the API process. These are the clients used by the official actions.
-const fs = require("node:fs/promises");
-const path = require("node:path");
-const { DefaultArtifactClient } = require("@actions/artifact");
-const cache = require("@actions/cache");
+import fs from "node:fs/promises";
+import path from "node:path";
+import { DefaultArtifactClient } from "@actions/artifact";
+import * as cache from "@actions/cache";
 
 async function main() {
   const root = process.env.GITHUB_WORKSPACE;

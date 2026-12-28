@@ -329,7 +329,7 @@ export async function cloudCallback(c: Context) {
  * mirrored cloud user becomes the local user.
  */
 export async function desktopAuthStart(c: Context) {
-  const body = await c.req.json();
+  const body = await c.req.json<any>();
   const nonce = body?.nonce;
   const state = body?.state;
   const codeVerifier = body?.code_verifier;

@@ -12,12 +12,14 @@ const ReactCompilerConfig = {
   /* ... */
 };
 
-export default defineConfig({
+export default defineConfig(({ isPreview }) => ({
   plugins: [
     reactRouter(),
-    cloudflare(),
+    // React Router prerenders index.html through a preview server. Cloudflare's would
+    // answer 404 there, because it only serves files that are already built.
+    !isPreview && cloudflare(),
     babel({
-      filter: /\.[jt]sx?$/,
+      include: /\.[jt]sx?$/,
       babelConfig: {
         presets: ['@babel/preset-typescript'], // if you use TypeScript
         plugins: [['babel-plugin-react-compiler', ReactCompilerConfig]],
@@ -61,24 +63,17 @@ export default defineConfig({
       clientFiles: ['./app/**/*', './components/**/*'],
     },
   },
-  ssr: {
-    // novel transitively pulls in react-tweet, which ships CSS-module
-    // files. Without noExternal, Node's ESM loader chokes on .css during
-    // SSR - let vite bundle these instead.
-    noExternal: ['novel', 'react-tweet', '@tiptap/extension-placeholder'],
-  },
-  esbuild: {
-    pure: ['console.log'],
-  },
   build: {
     sourcemap: false,
+    rolldownOptions: {
+      treeshake: { manualPureFunctions: ['console.log'] },
+    },
   },
   resolve: {
     // Editor transactions require one ProseMirror instance across TipTap and direct imports.
     dedupe: [...editorSharedPackages],
     alias: {
       tslib: 'tslib/tslib.es6.js',
-      'react-tweet': new URL('./lib/react-tweet-stub.ts', import.meta.url).pathname,
     },
   },
-});
+}));

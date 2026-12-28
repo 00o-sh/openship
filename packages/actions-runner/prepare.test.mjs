@@ -37,13 +37,13 @@ test("prepares a runner from an empty module cache without modifying upstream so
       import { directory, prepareRunnerModule } from "./prepare.mjs";
       const modfile = prepareRunnerModule();
       const module = JSON.parse(execFileSync("go", ["list", "-m", "-json", "-modfile=" + modfile, "github.com/nektos/act"], { cwd: directory, encoding: "utf8" }));
-      assert.equal(module.Version, "v0.2.89");
+      assert.equal(module.Version, "v0.2.99");
       assert.ok(module.Replace.Dir.startsWith(join(directory, ".generated") + sep));
       assert.ok(existsSync(join(module.Replace.Dir, "pkg/container/host_environment.go")));
       assert.ok(existsSync(modfile.replace(/\\.mod$/, ".sum")));
     `], { cwd: directory, env, encoding: "utf8" });
     assert.equal(prepared.status, 0, prepared.stderr || prepared.stdout);
-    assert.equal(readFileSync(join(env.GOMODCACHE, "github.com/nektos/act@v0.2.89", sourcePath), "utf8"), original);
+    assert.equal(readFileSync(join(env.GOMODCACHE, "github.com/nektos/act@v0.2.99", sourcePath), "utf8"), original);
     assert.equal(readFileSync(join(upstream.Dir, sourcePath), "utf8"), original);
   } finally {
     // Go removes read-only module-cache directories on macOS and Linux. This

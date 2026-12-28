@@ -204,7 +204,7 @@ async function officialClient(
     process.execPath,
     [
       fileURLToPath(
-        new URL("../../../../test/fixtures/actions-storage-client.cjs", import.meta.url),
+        new URL("../../../../test/fixtures/actions-storage-client.mjs", import.meta.url),
       ),
       mode,
     ],

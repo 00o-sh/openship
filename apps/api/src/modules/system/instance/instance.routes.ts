@@ -150,7 +150,7 @@ r.public("get", "/", { reason: recoveryReason }, recoveryAccess, async (c) => {
 
 r.post("/preflight", { tag: "settings:admin", readOnly: true }, admin, limited, async (c) => {
   await assertInstanceAdmin(getRequestContext(c));
-  const input = z.object({ mapping }).parse(await c.req.json());
+  const input = z.object({ mapping }).parse(await c.req.json<any>());
   await assertHandoffAccount(getRequestContext(c).userId);
   await assertPortableInstance(input.mapping);
   return c.json({ ready: true });
@@ -161,7 +161,7 @@ r.post("/offer", { tag: "settings:admin" }, admin, limited, async (c) => {
   await assertInstanceAdmin(ctx);
   const input = z
     .object({ direction: z.enum(["source", "target"]), mapping })
-    .parse(await c.req.json());
+    .parse(await c.req.json<any>());
   if (input.direction === "source") {
     await assertHandoffAccount(ctx.userId);
     await assertPortableInstance(input.mapping);
@@ -180,7 +180,7 @@ r.post("/move", { tag: "settings:admin" }, admin, limited, async (c) => {
   await assertInstanceAdmin(ctx);
   const input = z
     .object({ code: z.string().min(1).max(4_000), mapping, confirmReplace: z.literal(true) })
-    .parse(await c.req.json());
+    .parse(await c.req.json<any>());
   const remote = peer.decodeHandoffCode(input.code);
   const direction = remote.direction === "source" ? "target" : "source";
   if (direction === "source") {
@@ -209,7 +209,7 @@ r.post("/provision", { tag: "settings:admin" }, admin, limited, async (c) => {
   const ctx = operationContext(c);
   const id = await beginProvisioning(
     ctx,
-    provisionInput.parse(await c.req.json()),
+    provisionInput.parse(await c.req.json<any>()),
     origin(c.req.raw),
   );
   await audit.record(operationAuditContext(ctx), {
@@ -242,7 +242,7 @@ r.public("post", "/cancel", { reason: recoveryReason }, recoveryAccess, async (c
 });
 
 r.post("/connect", { tag: "settings:admin" }, admin, limited, async (c) => {
-  const input = z.object({ code: z.string().min(1).max(4_000) }).parse(await c.req.json());
+  const input = z.object({ code: z.string().min(1).max(4_000) }).parse(await c.req.json<any>());
   await connectInstance(input.code);
   c.header(
     "Set-Cookie",
@@ -253,7 +253,7 @@ r.post("/connect", { tag: "settings:admin" }, admin, limited, async (c) => {
 r.post("/connect-address", { tag: "settings:admin" }, admin, limited, async (c) => {
   const input = z
     .object({ origin: z.string().max(400).transform(instanceOrigin), confirmed: z.literal(true) })
-    .parse(await c.req.json());
+    .parse(await c.req.json<any>());
   await connectInstanceAddress(input.origin);
   c.header(
     "Set-Cookie",
@@ -270,14 +270,18 @@ r.post("/disconnect", { tag: "settings:admin" }, admin, async (c) => {
   return c.json({ success: true });
 });
 r.post("/return", { tag: "settings:admin" }, admin, limited, async (c) => {
-  const input = z.object({ mapping, confirmReplace: z.literal(true) }).parse(await c.req.json());
+  const input = z
+    .object({ mapping, confirmReplace: z.literal(true) })
+    .parse(await c.req.json<any>());
   return c.json(
     { id: await returnToDesktop(getRequestContext(c).userId, origin(c.req.raw), input.mapping) },
     202,
   );
 });
 r.post("/move-previous", { tag: "settings:admin" }, admin, limited, async (c) => {
-  const input = z.object({ mapping, confirmReplace: z.literal(true) }).parse(await c.req.json());
+  const input = z
+    .object({ mapping, confirmReplace: z.literal(true) })
+    .parse(await c.req.json<any>());
   return c.json(
     {
       id: await moveToPreviousInstance(
@@ -360,7 +364,7 @@ r.public(
       throw new AppError("Invalid receiver authorization.", 401);
     const input = z
       .object({ peer: peer.handoffCodeSchema, ownerUserId: z.string().min(1).max(200) })
-      .parse(await c.req.json());
+      .parse(await c.req.json<any>());
     const state = await controllerState();
     if (
       input.peer.id !== process.env.OPENSHIP_INSTANCE_RECEIVE_ID ||
@@ -390,7 +394,7 @@ const reason =
 r.public("post", "/peer/:id/:action", { reason }, limited, async (c) => {
   const row = await authorized(c),
     action = c.req.param("action"),
-    body = await c.req.json();
+    body = await c.req.json<any>();
   c.header("Cache-Control", "no-store");
   switch (action) {
     case "bind":

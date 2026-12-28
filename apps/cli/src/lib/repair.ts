@@ -453,7 +453,7 @@ export async function runRepair(): Promise<RepairResult> {
     bk.stop(`Backup saved → ${chalk.dim(backupDir)}`);
   } catch (err) {
     observeCaughtError(err, "cli/lib/repair");
-    bk.stop("Backup failed — aborting to protect your data.", 1);
+    bk.error("Backup failed — aborting to protect your data.");
     await bringUp();
     return { healed: false, backupDir: null, detail: `Backup failed: ${(err as Error).message}` };
   }
@@ -473,7 +473,8 @@ export async function runRepair(): Promise<RepairResult> {
   up.start("Restarting and verifying");
   let healthy = await bringUp();
   let verified = healthy && !!(await internalGet("/api/system/health"))?.db?.ok;
-  up.stop(verified ? chalk.green("Database is healthy again.") : "Still not healthy after the light repair.", verified ? 0 : 1);
+  if (verified) up.stop(chalk.green("Database is healthy again."));
+  else up.error("Still not healthy after the light repair.");
   if (verified) {
     return { healed: true, backupDir, detail: "In-place repair succeeded — your data is intact." };
   }
@@ -500,7 +501,7 @@ export async function runRepair(): Promise<RepairResult> {
       d.stop("Deep repair done.");
     } catch (err) {
       observeCaughtError(err, "cli/lib/repair");
-      d.stop(`Deep repair failed: ${(err as Error).message}`, 1);
+      d.error(`Deep repair failed: ${(err as Error).message}`);
     }
     healthy = await bringUp();
     verified = healthy && !!(await internalGet("/api/system/health"))?.db?.ok;
@@ -518,7 +519,7 @@ export async function runRepair(): Promise<RepairResult> {
       r.stop("Backup restored.");
     } catch (err) {
       observeCaughtError(err, "cli/lib/repair");
-      r.stop(`Restore failed: ${(err as Error).message}`, 1);
+      r.error(`Restore failed: ${(err as Error).message}`);
     }
     await bringUp();
     return { healed: false, backupDir, detail: `Restored to the pre-repair state (${backupDir}).` };

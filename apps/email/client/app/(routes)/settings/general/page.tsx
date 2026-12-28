@@ -131,7 +131,7 @@ export default function GeneralPage() {
   //   );
   //   const { revalidate } = useRevalidator();
 
-  const form = useForm<z.infer<typeof userSettingsSchema>>({
+  const form = useForm<z.input<typeof userSettingsSchema>, unknown, z.output<typeof userSettingsSchema>>({
     resolver: zodResolver(userSettingsSchema),
     defaultValues: {
       language: locale,

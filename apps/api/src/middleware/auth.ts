@@ -1,6 +1,7 @@
 import { withMailDatabaseTenant } from "@repo/platform/engine/modules/mail/tenant-session";
 import { reportCaughtError as observeCaughtError, diagnostics as errorDiagnostics } from "@repo/core/diagnostics";
 import type { Context, Next } from "hono";
+import { routePath } from "hono/route";
 import { randomUUID } from "node:crypto";
 import { repos, type PublicPersonalAccessToken } from "@repo/db";
 import { contextUser, type AuthenticatedUser } from "@repo/platform";
@@ -272,10 +273,11 @@ async function tryBearerAuth(
 ): Promise<Response | typeof PAT_HANDLED | null> {
   const token = parseBearerToken(c);
   const mailCredential = token?.startsWith(MAIL_TENANT_TOKEN_PREFIX) ?? false;
-  const tenantRoute = c.req.routePath.startsWith("/api/mail/tenants/:mailTenant/admin/:serverId/");
+  const route = routePath(c);
+  const tenantRoute = route.startsWith("/api/mail/tenants/:mailTenant/admin/:serverId/");
   if (tenantRoute !== mailCredential || (mailCredential && env.CLOUD_MODE))
     return c.json({ error: "Invalid credential for this mail route" }, 401);
-  const submission = c.req.method === "POST" && c.req.routePath === "/api" + MAIL_SEND_PATH;
+  const submission = c.req.method === "POST" && route === "/api" + MAIL_SEND_PATH;
   const isPat = mailCredential || !!(token && patPrefix(token));
   if (submission && (!env.CLOUD_MODE || !isPat))
     return c.json({ error: "Cloud mail submission requires an email-scoped access token.", code: "MAIL_KEY_SCOPE" }, 401);

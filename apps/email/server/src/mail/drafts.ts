@@ -48,7 +48,7 @@ export async function listDrafts(
     const lock = await client.getMailboxLock(DRAFTS);
     try {
       const status = await client.status(DRAFTS, { messages: true });
-      const total = status.messages ?? 0;
+      const total = (status && status.messages) || 0;
       if (total === 0) return { drafts: [] };
       const end = total;
       const start = Math.max(1, end - limit + 1);

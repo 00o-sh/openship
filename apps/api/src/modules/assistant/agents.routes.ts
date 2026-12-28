@@ -45,7 +45,7 @@ r.post(
     },
   },
   async (c) => {
-    const { requestId, ...input } = await c.req.json();
+    const { requestId, ...input } = await c.req.json<any>();
     return c.json({ data: await agents.save(ctx(c), input, { requestId }) });
   },
 );
@@ -71,7 +71,7 @@ r.put(
     },
   },
   async (c) => {
-    const { revision, ...input } = await c.req.json();
+    const { revision, ...input } = await c.req.json<any>();
     return c.json({ data: await agents.save(ctx(c), input, { id: c.req.param("id")!, revision }) });
   },
 );
@@ -87,7 +87,7 @@ r.post(
   },
   async (c) =>
     c.json({
-      data: await agents.archive(ctx(c), c.req.param("id")!, (await c.req.json()).revision),
+      data: await agents.archive(ctx(c), c.req.param("id")!, (await c.req.json<any>()).revision),
     }),
 );
 r.post(
@@ -100,7 +100,8 @@ r.post(
         "Give this specialist a scoped task. Reuse requestId for the identical retry. Creates one task conversation and starts it through the ordinary assistant pipeline. Returns actual status and a link to inspect the conversation; acceptance is not task completion. It cannot exceed the initiating caller's access.",
     },
   },
-  async (c) => c.json({ data: await agents.task(ctx(c), c.req.param("id")!, await c.req.json()) }),
+  async (c) =>
+    c.json({ data: await agents.task(ctx(c), c.req.param("id")!, await c.req.json<any>()) }),
 );
 r.get(
   "/:id/tasks/:chatId",
@@ -130,7 +131,7 @@ r.post(
         ctx(c),
         c.req.param("id")!,
         c.req.param("chatId")!,
-        await c.req.json(),
+        await c.req.json<any>(),
       ),
     }),
 );

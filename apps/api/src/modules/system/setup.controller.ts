@@ -50,7 +50,7 @@ export async function setup(c: Context) {
   const cloudGuard = assertNotCloud(c);
   if (cloudGuard) return cloudGuard;
 
-  const body = await c.req.json();
+  const body = await c.req.json<any>();
 
   let sshTransport;
   try {
@@ -164,7 +164,7 @@ export async function getInternalSetup(c: Context) {
 
 /** PATCH /system/settings - partial update instance-level settings (non-SSH) */
 export async function updateSettings(c: Context) {
-  return c.json(await operationData(c, getPlatformKernel().system.updateSettings(operationContext(c), await c.req.json())));
+  return c.json(await operationData(c, getPlatformKernel().system.updateSettings(operationContext(c), await c.req.json<any>())));
 }
 
 // ─── Instance SMTP (Settings → Email) ────────────────────────────────────────
@@ -187,7 +187,7 @@ export async function getEmailSettings(c: Context) {
  * next send picks up the change.
  */
 export async function updateEmailSettings(c: Context) {
-  return c.json(await operationData(c, getPlatformKernel().system.updateEmailSettings(operationContext(c), await c.req.json())));
+  return c.json(await operationData(c, getPlatformKernel().system.updateEmailSettings(operationContext(c), await c.req.json<any>())));
 }
 
 /**
@@ -196,7 +196,7 @@ export async function updateEmailSettings(c: Context) {
  * the operator can fix it before relying on it for password resets.
  */
 export async function sendTestEmail(c: Context) {
-  const result = await operationData(c, getPlatformKernel().system.sendTestEmail(operationContext(c), await c.req.json()));
+  const result = await operationData(c, getPlatformKernel().system.sendTestEmail(operationContext(c), await c.req.json<any>()));
   return c.json(result, result.ok ? 200 : 400);
 }
 
@@ -245,7 +245,7 @@ export async function bootstrapAdmin(c: Context) {
     return c.json({ error: "An admin account already exists" }, 409);
   }
 
-  const body = (await c.req.json()) as { name?: unknown; email?: unknown; password?: unknown };
+  const body = (await c.req.json<any>()) as { name?: unknown; email?: unknown; password?: unknown };
   const name = typeof body.name === "string" ? body.name.trim() : "";
   const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
   const password = typeof body.password === "string" ? body.password : "";
@@ -345,7 +345,7 @@ export async function resetAdminPassword(c: Context) {
   const cloudGuard = assertNotCloud(c);
   if (cloudGuard) return cloudGuard;
 
-  const body = (await c.req.json()) as { email?: unknown; name?: unknown; password?: unknown };
+  const body = (await c.req.json<any>()) as { email?: unknown; name?: unknown; password?: unknown };
   const password = typeof body.password === "string" ? body.password : "";
   if (password.length < 8 || password.length > 128) {
     return c.json({ error: "password must be 8-128 characters" }, 400);
@@ -471,7 +471,7 @@ export async function upgradeToAuth(c: Context) {
     );
   }
 
-  const body = (await c.req.json()) as {
+  const body = (await c.req.json<any>()) as {
     name?: unknown;
     email?: unknown;
     password?: unknown;

@@ -52,7 +52,7 @@ writeFileSync(join(output, "THIRD_PARTY_NOTICES.txt"), runnerNotices(directory, 
 writeFileSync(
   join(output, "manifest.json"),
   JSON.stringify(
-    { protocol: 1, engine: "act/0.2.89", source: runnerFingerprint(), files },
+    { protocol: 1, engine: "act/0.2.99", source: runnerFingerprint(), files },
     null,
     2,
   ) + "\n",
