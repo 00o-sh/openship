@@ -15,7 +15,7 @@ vi.mock("../../src/lib/ship-client", () => ({
   isNativeMode: () => false, getRemoteClient: () => ({ http: { apiUrl: "http://localhost" } }),
 }));
 vi.mock("@clack/prompts", () => ({
-  spinner: () => ({ start: vi.fn(), stop: vi.fn() }),
+  spinner: () => ({ start: vi.fn(), stop: vi.fn(), error: vi.fn() }),
   log: { warn: vi.fn() }, select, isCancel: () => false,
 }));
 vi.mock("../../src/lib/heal", async (original) => ({
