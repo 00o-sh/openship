@@ -82,7 +82,7 @@ r.post("/", { tag: "settings:write", body: ChatAppInputs.create }, async (c) =>
     data: await chatApps.create(
       getRequestContext(c),
       requestApiPublicUrl(c.req.raw),
-      await c.req.json(),
+      await c.req.json<any>(),
     ),
   }),
 );
@@ -94,11 +94,15 @@ r.put(
   { tag: "settings:write", body: ChatAppInputs.configuration },
   async (c) =>
     c.json({
-      data: await chatApps.configure(getRequestContext(c), c.req.param("id")!, await c.req.json()),
+      data: await chatApps.configure(
+        getRequestContext(c),
+        c.req.param("id")!,
+        await c.req.json<any>(),
+      ),
     }),
 );
 r.patch("/:id", { tag: "settings:write", body: ChatAppInputs.enable }, async (c) => {
-  const input = await c.req.json();
+  const input = await c.req.json<any>();
   return c.json({
     data: await chatApps.setEnabled(
       getRequestContext(c),
@@ -109,7 +113,7 @@ r.patch("/:id", { tag: "settings:write", body: ChatAppInputs.enable }, async (c)
   });
 });
 r.post("/:id/commands/sync", { tag: "settings:write", body: ChatAppInputs.commands }, async (c) => {
-  const input = await c.req.json();
+  const input = await c.req.json<any>();
   return c.json({
     data: await chatApps.syncCommands(getRequestContext(c), c.req.param("id")!, input.revision),
   });
@@ -119,7 +123,7 @@ r.delete("/:id", { tag: "settings:write" }, async (c) => {
   return c.json({ success: true });
 });
 r.patch("/:id/purpose", { tag: "settings:write", body: ChatAppInputs.purpose }, async (c) => {
-  const input = await c.req.json();
+  const input = await c.req.json<any>();
   return c.json({
     data: await chatApps.setPurpose(
       getRequestContext(c),
@@ -133,7 +137,7 @@ r.patch(
   "/:id/assistant-policy",
   { tag: "settings:write", body: ChatAppInputs.enable },
   async (c) => {
-    const input = await c.req.json();
+    const input = await c.req.json<any>();
     return c.json({
       data: await chatApps.setAssistantAllowed(
         getRequestContext(c),
@@ -149,7 +153,7 @@ r.put("/:id/assistant", { tag: "settings:write", body: ChatAppInputs.assistant }
     data: await chatApps.configureAssistant(
       getRequestContext(c),
       c.req.param("id")!,
-      await c.req.json(),
+      await c.req.json<any>(),
     ),
   }),
 );
@@ -158,10 +162,10 @@ r.post("/:id/unlink", { tag: "settings:write" }, async (c) => {
   return c.json({ success: true });
 });
 r.post("/pairing", { tag: "settings:write", body: ChatAppInputs.pair }, async (c) =>
-  c.json({ data: await beginPairing(getRequestContext(c), (await c.req.json()).challenge) }),
+  c.json({ data: await beginPairing(getRequestContext(c), (await c.req.json<any>()).challenge) }),
 );
 r.post("/pairing/complete", { tag: "settings:write", body: ChatAppInputs.complete }, async (c) => {
-  const input = await c.req.json();
+  const input = await c.req.json<any>();
   return c.json({ data: await completePairing(getRequestContext(c), input.state, input.code) });
 });
 r.public(

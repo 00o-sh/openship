@@ -26,6 +26,7 @@ import {
   uploadFileWithRsync,
 } from "./remote-transfer";
 import type { Client as SshClient, ClientChannel, SFTPWrapper } from "ssh2";
+import type { EventEmitter } from "node:events";
 import type { Readable, Duplex } from "node:stream";
 import {
   connectSshClient,
@@ -263,8 +264,9 @@ export class SshExecutor implements CommandExecutor {
         if (settled) return;
         settled = true;
         clearTimeout(timer);
-        channel.removeListener("close", onClose);
-        channel.removeListener("error", onError);
+        const events: EventEmitter = channel;
+        events.removeListener("close", onClose);
+        events.removeListener("error", onError);
         resolve(closed);
       };
       const onClose = () => finish(true);

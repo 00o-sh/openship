@@ -1,32 +1,7 @@
-import { defineDocs, defineConfig, frontmatterSchema } from "fumadocs-mdx/config";
-import { z } from "zod";
+import { defineConfig } from "fumadocs-mdx/config";
 import { remarkSearchCards } from "./src/lib/docs-search";
 
-export const docs = defineDocs({
-  dir: "content/docs",
-  docs: {
-    postprocess: {
-      includeProcessedMarkdown: {
-        mdxAsPlaceholder: ["Card", "Cards", "DocsScreenshot", "MemoryBudget"],
-      },
-    },
-  },
-});
-
-export const resources = defineDocs({
-  dir: "content/resources",
-  docs: {
-    postprocess: { includeProcessedMarkdown: true },
-    schema: frontmatterSchema.extend({
-      date: z.string().optional(),
-      category: z.string().optional(),
-      author: z.string().optional(),
-      imageAlt: z.string().min(1),
-      featured: z.boolean().optional(),
-    }),
-  },
-});
-
+// Collections live in src/lib/source.ts; this file holds the options they share.
 export default defineConfig({
   mdxOptions: {
     remarkPlugins: [remarkSearchCards],

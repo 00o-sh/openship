@@ -81,12 +81,13 @@ describe("SystemSshExecutor.streamExec abort", () => {
   it("kills the ssh child and resolves with code 0 when the signal fires", async () => {
     const executor = new SystemSshExecutor(CONFIG);
     const controller = new AbortController();
+    const before = spawned.length;
 
     const promise = executor.streamExec("docker build .", () => {}, {
       signal: controller.signal,
     });
     await vi.waitFor(() => {
-      if (spawned.length === 0) throw new Error("not spawned yet");
+      if (spawned.length === before) throw new Error("not spawned yet");
     });
 
     controller.abort();

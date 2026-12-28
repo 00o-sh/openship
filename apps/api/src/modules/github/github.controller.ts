@@ -14,7 +14,7 @@ const ops = () => getPlatformKernel().github;
 const call = (c: Context) => operationContext(c);
 const repo = (c: Context) => ({ owner: c.req.param("owner")!, repo: c.req.param("repo")! });
 export async function publishChange(c: Context) {
-  const data = await operationData(c, ops().publishChange(call(c), { ...await c.req.json(), ...repo(c) }));
+  const data = await operationData(c, ops().publishChange(call(c), { ...await c.req.json<any>(), ...repo(c) }));
   return c.json({ data }, 200);
 }
 export async function getStatus(c: Context) {
@@ -43,12 +43,12 @@ export async function connect(c: Context) {
 }
 export async function claimInstallation(c: Context) {
   
-  const data = await operationData(c, ops().claimInstallation(call(c), await c.req.json()));
+  const data = await operationData(c, ops().claimInstallation(call(c), await c.req.json<any>()));
   return c.json(data, 200);
 }
 export async function setInstanceToken(c: Context) {
   
-  const data = await operationData(c, ops().setInstanceToken(call(c), await c.req.json()));
+  const data = await operationData(c, ops().setInstanceToken(call(c), await c.req.json<any>()));
   return c.json(data, 200);
 }
 export async function disconnect(c: Context) {
@@ -77,7 +77,7 @@ export async function getRepo(c: Context) {
 }
 export async function createRepo(c: Context) {
   
-  const data = await operationData(c, ops().createRepo(call(c), await c.req.json()));
+  const data = await operationData(c, ops().createRepo(call(c), await c.req.json<any>()));
   return c.json({ data }, 201);
 }
 export async function deleteRepo(c: Context) {
@@ -129,7 +129,7 @@ export async function registerWebhook(c: Context) {
   return c.json({ data }, 200);
 }
 export async function deleteWebhook(c: Context) {
-  const body = await c.req.json();
+  const body = await c.req.json<any>();
   const data = await operationData(c, ops().deleteWebhook(call(c), { ...body, ...repo(c) }));
   return c.json(data, 200);
 }

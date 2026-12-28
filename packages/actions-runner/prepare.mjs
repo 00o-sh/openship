@@ -29,7 +29,7 @@ export function prepareRunnerModule() {
   const info = JSON.parse(module.stdout);
   if (info.Error || typeof info.Dir !== "string" || !info.Dir)
     throw new Error(info.Error || "Downloaded act module has no source directory");
-  if (info.Version !== "v0.2.89")
+  if (info.Version !== "v0.2.99")
     throw new Error("Review the native execution fixes when updating act");
   const original = join(info.Dir, "pkg/container/host_environment.go");
   let source = readFileSync(original, "utf8");
@@ -79,17 +79,6 @@ export function prepareRunnerModule() {
   writableDirectories(patched);
   chmodSync(join(patched, "pkg/container/host_environment.go"), 0o644);
   writeFileSync(join(patched, "pkg/container/host_environment.go"), source);
-  // go-archive 0.3.0 moves compression constants into its compression package.
-  // Keep act's Docker build-context stream uncompressed through the new API.
-  const buildPath = join(patched, "pkg/container/docker_build.go");
-  source = readFileSync(buildPath, "utf8");
-  replace(
-    '\t"github.com/moby/go-archive"\n',
-    '\t"github.com/moby/go-archive"\n\tarchivecompression "github.com/moby/go-archive/compression"\n',
-  );
-  replace("compression := archive.Uncompressed", "compression := archivecompression.None");
-  chmodSync(buildPath, 0o644);
-  writeFileSync(buildPath, source);
   source = readFileSync(join(patched, "pkg/runner/run_context.go"), "utf8");
   replace(
     "\tMatrix              map[string]interface{}\n",
@@ -109,8 +98,8 @@ export function prepareRunnerModule() {
     'return rc.ExprEval.Interpolate(ctx, c.Options) + " " + rc.Config.ContainerOptions',
   );
   replace(
-    "Options:        rc.ExprEval.Interpolate(ctx, spec.Options),",
-    'Options:        rc.ExprEval.Interpolate(ctx, spec.Options) + " " + rc.Config.ContainerOptions,',
+    "Options:         rc.ExprEval.Interpolate(ctx, spec.Options),",
+    'Options:         rc.ExprEval.Interpolate(ctx, spec.Options) + " " + rc.Config.ContainerOptions,',
   );
   replace(
     "\t\t\trc.waitForServiceContainers(),",

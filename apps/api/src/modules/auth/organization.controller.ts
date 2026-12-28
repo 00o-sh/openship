@@ -41,7 +41,7 @@ async function restoreSessionOrganization(c: Context, organizationId: string) {
   for (const cookie of headers.getSetCookie()) c.header("Set-Cookie", cookie, { append: true });
 }
 export async function inviteMember(c: Context) {
-  const body = await c.req.json();
+  const body = await c.req.json<any>();
   if (body.teamId) throw new AppError("Teams are not enabled on this instance", 400, "TEAMS_UNAVAILABLE");
   if (Array.isArray(body.role) && body.role.length === 1) body.role = body.role[0];
   if (c.req.header(INVITATION_DELIVERY_HEADER) === INVITATION_DELIVERY_LINK_ONLY) body.delivery = "link";
@@ -56,18 +56,18 @@ export async function inviteMember(c: Context) {
   return c.json(invitationResponse(row));
 }
 export async function acceptInvitation(c: Context) {
-  const { invitationId } = await c.req.json();
+  const { invitationId } = await c.req.json<any>();
   const result = await operationData(c, operations().acceptInvitation(operationContext(c), invitationId));
   await restoreSessionOrganization(c, result.organizationId);
   return c.json({ invitation: invitationResponse((await repos.invitation.findById(invitationId))!), member: result.member });
 }
 export async function rejectInvitation(c: Context) {
-  const { invitationId } = await c.req.json();
+  const { invitationId } = await c.req.json<any>();
   await operationData(c, operations().rejectInvitation(operationContext(c), invitationId));
   return c.json({ invitation: invitationResponse((await repos.invitation.findById(invitationId))!), member: null });
 }
 export async function cancelInvitation(c: Context) {
-  const { invitationId } = await c.req.json();
+  const { invitationId } = await c.req.json<any>();
   const row = await repos.invitation.findById(invitationId);
   if (!row) throw new NotFoundError("Invitation", invitationId);
   await operationData(c, operations().cancelInvitation(await targetContext(c, row.organizationId), invitationId));
@@ -81,20 +81,20 @@ async function memberTarget(ctx: ExecutionContext, idOrEmail: string) {
   return member;
 }
 export async function updateMemberRole(c: Context) {
-  const body = await c.req.json();
+  const body = await c.req.json<any>();
   const ctx = await targetContext(c, body.organizationId);
   const member = await memberTarget(ctx, body.memberId);
   return c.json(await operationData(c, operations().setMemberRole(ctx, member.userId, { role: Array.isArray(body.role) && body.role.length === 1 ? body.role[0] : body.role })));
 }
 export async function removeMember(c: Context) {
-  const body = await c.req.json();
+  const body = await c.req.json<any>();
   const ctx = await targetContext(c, body.organizationId);
   const member = await memberTarget(ctx, body.memberIdOrEmail);
   await operationData(c, operations().removeMember(ctx, member.userId));
   return c.json({ member: { id: member.id, organizationId: member.organizationId, userId: member.userId, role: member.role, createdAt: member.createdAt } });
 }
 export async function leaveOrganization(c: Context) {
-  const body = await c.req.json();
+  const body = await c.req.json<any>();
   const ctx = await targetContext(c, body.organizationId);
   await operationData(c, operations().removeMember(ctx, ctx.userId));
   // An active cookie cannot keep pointing at a membership it just left.

@@ -16,7 +16,7 @@ import (
 
 func main() {
 	if len(os.Args) == 2 && os.Args[1] == "version" {
-		fmt.Println("openship-actions/1 act/0.2.89")
+		fmt.Println("openship-actions/1 act/0.2.99")
 		return
 	}
 	if handled, err := controlCommand(os.Args); handled {

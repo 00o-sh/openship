@@ -26,6 +26,7 @@ import { buildKitBuildSpec, pinnedBuildKitImage } from "@repo/platform/engine/li
 import { deliverManagedImage } from "@repo/platform/engine/lib/deliver-managed-image";
 import { shutdownJobRunner } from "@repo/platform/engine/lib/job-runner/index";
 import { enforceRouteScanAtBoot } from "./lib/route-scanner";
+import { webSocketServer } from "./lib/ws";
 
 import {
   controllerIsActive,
@@ -73,7 +74,13 @@ setManagedImagesFromSource("buildkit", Boolean(buildKitBuildSpec()));
 // secureRouter). The scanner exits the process on critical errors.
 enforceRouteScanAtBoot(app);
 
-const server = serve({ fetch: app.fetch, port, ...(hostname ? { hostname } : {}) }, (info) => {
+// WebSocket support is needed for:
+//   - interactive server terminal (self-hosted only)
+//   - interactive service terminal (cloud + self-hosted — adapter
+//     selects Docker exec or Oblien workspace based on the service's
+//     deployment platform)
+// Either mode uses WS, so the server always accepts upgrades.
+const server = serve({ fetch: app.fetch, port, ...(hostname ? { hostname } : {}), websocket: { server: webSocketServer } }, (info) => {
   console.log(`Openship API running on http://${hostname ?? "localhost"}:${info.port}`);
   // Visible echo of the resolved runtime + cloud target. The full
   // `[env]` line at module load already prints OPENSHIP_TARGET + the
@@ -107,18 +114,6 @@ void (async () => {
 if (await controllerIsActive()) void reportHostChannelAtBoot().catch((diagnosticFailure) => {
   observeCaughtError(diagnosticFailure, "api/server");
 });
-
-// WebSocket support is needed for:
-//   - interactive server terminal (self-hosted only)
-//   - interactive service terminal (cloud + self-hosted — adapter
-//     selects Docker exec or Oblien workspace based on the service's
-//     deployment platform)
-// Either mode uses WS, so we always inject. Cloud-mode pays the
-// @hono/node-ws cost regardless.
-{
-  const { injectWebSocket } = await import("./lib/ws");
-  injectWebSocket(server);
-}
 
 chatApps.start();
 assistantAutomations.start();

@@ -38,7 +38,7 @@ export async function renewCertificate(c: Context) {
 export async function updateCertificate(c: Context) {
   const rejected = await guard(c, "admin");
   if (rejected) return rejected;
-  const body = await c.req.json();
+  const body = await c.req.json<any>();
   if (typeof body.autoRenew !== "boolean")
     return c.json({ error: "autoRenew must be a boolean" }, 400);
   return c.json(await setMailCertificateAutoRenew(param(c, "serverId"), body.autoRenew));

@@ -1,4 +1,4 @@
-import { generateSignedCookie } from "hono/cookie";
+import { makeSignature } from "better-auth/crypto";
 import { z } from "zod";
 import { instanceOrigin, type InstanceConnection } from "@repo/core";
 import { auth } from "@repo/platform/engine/lib/auth";
@@ -19,7 +19,8 @@ export const connectionSchema = z.object({
 });
 
 /** The normal Better Auth cookie also works on auth's organization, 2FA and
- * logout endpoints. Reuse its cookie name/secret and Hono's signing helper;
+ * logout endpoints. Reuse its cookie name/secret and its own signature (Hono 5
+ * also signs the cookie name, which Better Auth rejects);
  * never invent a second authentication method for the Desktop bridge. */
 export async function deviceConnection(
   origin: string,
@@ -28,10 +29,10 @@ export async function deviceConnection(
 ): Promise<InstanceConnection> {
   const context = await auth.$context;
   const name = context.authCookies.sessionToken.name;
-  const cookie = await generateSignedCookie(name, token, context.secret);
+  const signature = await makeSignature(token, context.secret);
   return {
     origin: instanceOrigin(origin),
     installationId,
-    cookies: { [name]: cookie.slice(cookie.indexOf("=") + 1).split(";")[0]! },
+    cookies: { [name]: encodeURIComponent(`${token}.${signature}`) },
   };
 }

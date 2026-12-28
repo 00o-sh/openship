@@ -107,7 +107,7 @@ export async function startDeployAsProjectHandler(c: Context) {
   if (env.CLOUD_MODE) return c.json({ error: "Not available" }, 404);
 
   const ctx = getRequestContext(c);
-  const body = await c.req.json();
+  const body = await c.req.json<any>();
   const mailServerId = body.mailServerId as string | undefined;
   const hostname = (body.hostname as string | undefined)?.trim().toLowerCase();
   const targetBody = body.target as { kind?: string; serverId?: string } | undefined;
@@ -167,7 +167,7 @@ export async function startExternalDeployAsProjectHandler(c: Context) {
   if (env.CLOUD_MODE) return c.json({ error: "Not available" }, 404);
 
   const ctx = getRequestContext(c);
-  const body = await c.req.json();
+  const body = await c.req.json<any>();
 
   const hostname = (body.hostname as string | undefined)?.trim().toLowerCase();
   if (!hostname || !HOSTNAME_RE.test(hostname))

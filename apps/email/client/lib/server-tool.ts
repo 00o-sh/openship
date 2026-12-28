@@ -6,7 +6,7 @@ export async function callServerTool(action: string, payload: unknown, caller: s
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
-      'X-Voice-Secret': voiceSecret,
+      'X-Voice-Secret': voiceSecret ?? '',
       'X-Caller': caller,
     },
     body: JSON.stringify(payload ?? {}),

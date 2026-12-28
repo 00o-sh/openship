@@ -188,7 +188,12 @@ export class ActionStorageProtocol {
     );
     const repo = this.ports.repo;
     if (method === "CreateArtifact") {
-      if (data.version !== 4) throw invalid("Only the artifact v4 protocol is supported");
+      // Version 7 adds a file type, for uploads that skip the zip. Those are not stored here.
+      if (data.version !== 4 && data.version !== 7)
+        throw invalid("Only the artifact v4 and v7 protocols are supported");
+      const mimeType = wrapper(data.mimeType);
+      if (mimeType !== undefined && mimeType !== "application/zip")
+        throw invalid("Only zip artifacts are supported; upload without `archive: false`");
       const object = await this.reserve(
         ctx,
         "artifact",
@@ -468,7 +473,8 @@ export class ActionStorageProtocol {
         });
     }
     const headers = {
-      "content-type": "application/octet-stream",
+      // Newer download actions only unpack what is labelled as a zip.
+      "content-type": object.kind === "artifact" ? "application/zip" : "application/octet-stream",
       "content-length": String(range ? range.end - range.start + 1 : object.size),
       "accept-ranges": "bytes",
       ETag: `"${object.sha256}"`,

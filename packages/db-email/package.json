@@ -35,14 +35,14 @@
     "clean": "rm -rf dist .turbo node_modules"
   },
   "dependencies": {
-    "drizzle-orm": "^0.45.1",
-    "pg": "^8.20.0"
+    "drizzle-orm": "^0.45.4",
+    "pg": "^8.23.1"
   },
   "devDependencies": {
-    "@types/node": "^22.13.0",
-    "@types/pg": "^8.11.0",
-    "drizzle-kit": "^0.31.9",
-    "tsup": "^8.5.1",
-    "typescript": "^5.9.3"
+    "@types/node": "^26.6.12",
+    "@types/pg": "^8.23.1",
+    "drizzle-kit": "^0.31.11",
+    "tsup": "^9.0.0",
+    "typescript": "^6.0.3"
   }
 }

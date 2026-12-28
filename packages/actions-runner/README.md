@@ -1,6 +1,6 @@
 # Openship Actions worker
 
-The independent controller wraps [act](https://github.com/nektos/act), pinned to **v0.2.89** (MIT).
+The independent controller wraps [act](https://github.com/nektos/act), pinned to **v0.2.99** (MIT).
 The Openship controller validates and schedules workflows; one worker executes one
 concrete job with act. The worker runs on the selected destination, never in the
 API process.
@@ -22,7 +22,7 @@ when upgrading GitHub's runner.
 
 ## Build and test
 
-Development needs Node 22 and Go 1.26.9. Installed Openship instances receive the
+Development needs Node 22 and Go 1.27.5. Installed Openship instances receive the
 compiled workers and do not need Go.
 
 ```sh

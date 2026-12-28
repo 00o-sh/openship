@@ -129,7 +129,7 @@ export function useComposerContent({
         return;
       editor.commands.setContent(
         generateJSON(design.html, editor.extensionManager.extensions),
-        true,
+        { emitUpdate: true },
       );
     }
     setSource(undefined);

@@ -60,7 +60,7 @@ import { BackupDestinationCollectionSchemas, BackupDestinationResourceSchemas } 
 import { AppCollectionSchemas, AppResourceSchemas } from "@repo/contracts";
 import type { ExecutionContext } from "./context";
 import type { PlatformSourceOperations } from "./sources";
-import type { TransferListItem } from "node:worker_threads";
+import type { Transferable } from "node:worker_threads";
 import type { NativeCloseOptions, NativeOperator, NativePlatformOptions } from "./native-config";
 
 export type { NativeCloseOptions, NativeOperator, NativePlatformOptions, ExternalIdentityInput, ExternalIdentityResult } from "./native-config";
@@ -199,7 +199,7 @@ export async function createNativePlatform(value: NativePlatformOptions): Promis
     return new Promise<T>((resolve, reject) => {
       const id = ++nextId;
       pending.set(id, { resolve: value => resolve(value as T), reject });
-      try { worker.postMessage({ id, operation, args }, operation === "sources.upload" ? [args[3] as TransferListItem] : undefined); }
+      try { worker.postMessage({ id, operation, args }, operation === "sources.upload" ? [args[3] as Transferable] : undefined); }
       catch (error) {
         observeCaughtError(error, "platform/native-host"); pending.delete(id); reject(error); }
     });

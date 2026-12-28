@@ -20,7 +20,9 @@ describe("gitInstallation workspace boundary", () => {
   beforeAll(async () => {
     const client = new PGlite("memory://");
     db = drizzle(client, { schema }) as Database;
-    await migrate(db, { migrationsFolder: MIGRATIONS_DIR });
+    await migrate(db as unknown as Parameters<typeof migrate>[0], {
+      migrationsFolder: MIGRATIONS_DIR,
+    });
     await client.exec("SET session_replication_role = replica;");
     repo = createGitInstallationRepo(db);
     sourceRepo = createGitSourceRepo(db);

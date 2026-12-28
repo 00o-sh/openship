@@ -586,7 +586,7 @@ function buildHandlers(ctx: HandshakeCtx) {
       state.sessionId = sessionId;
 
       // The WS can go away while we await the container shell and the
-      // audit-row insert — @hono/node-ws registers its 'close' listener as
+      // audit-row insert — @hono/node-server registers its 'close' listener as
       // soon as this async onOpen suspends, so onClose runs against a state
       // that has no sessionId yet. The client never received `ready`, so it
       // holds no resumeToken and can never reattach: parking would strand the

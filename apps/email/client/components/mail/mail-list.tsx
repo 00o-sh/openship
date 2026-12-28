@@ -818,6 +818,7 @@ export const MailList = memo(
     const Comp = useMemo(() => (folder === FOLDERS.DRAFT ? Draft : Thread), [folder]);
 
     const rowCount = sending.length + filteredItems.length;
+    const rows = useMemo(() => Array.from({ length: rowCount }, (_, i) => i), [rowCount]);
     const vListRenderer = useCallback(
       (rowIndex: number) => {
         const job = sending[rowIndex];
@@ -902,13 +903,14 @@ export const MailList = memo(
               <div className="flex min-h-0 flex-1 flex-col" id="mail-list-scroll">
                 <VList
                   ref={vListRef}
-                  count={rowCount}
-                  overscan={5}
+                  data={rows}
+                  bufferSize={500}
                   itemSize={100}
                   className="scrollbar-none flex-1 overflow-x-hidden"
                   onScroll={() => {
                     if (!vListRef.current) return;
-                    const endIndex = vListRef.current.findEndIndex();
+                    const { scrollOffset, viewportSize } = vListRef.current;
+                    const endIndex = vListRef.current.findItemIndex(scrollOffset + viewportSize);
                     if (
                       // if the shown items are last 5 items, load more
                       Math.abs(rowCount - 1 - endIndex) < 7 &&

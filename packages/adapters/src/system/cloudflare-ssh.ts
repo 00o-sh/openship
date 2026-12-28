@@ -2,8 +2,9 @@ import { reportCaughtError as observeCaughtError } from "@repo/core/diagnostics"
 import { spawn } from "node:child_process";
 import { statSync } from "node:fs";
 import { delimiter, isAbsolute, join, win32 } from "node:path";
-import { Duplex, PassThrough } from "node:stream";
+import { type Duplex, PassThrough } from "node:stream";
 import { cloudflareSshUrl } from "@repo/core";
+import { duplexPair } from "./stream-pair";
 
 interface CloudflaredOptions {
   env?: NodeJS.ProcessEnv;
@@ -72,7 +73,7 @@ export function openCloudflareSshStream(host: string): Duplex {
   child.stdin.on("error", (eventDiagnosticError) => { observeCaughtError(eventDiagnosticError, "adapters/system/cloudflare-ssh"); });
   input.pipe(child.stdin);
   child.stdout.pipe(output, { end: false });
-  const stream = Duplex.from({ writable: input, readable: output });
+  const stream = duplexPair({ writable: input, readable: output });
   // ssh2 attaches its listener immediately after this function returns. Keep an
   // error floor for teardown and for a subprocess that fails before that handoff.
   stream.on("error", (eventDiagnosticError) => { observeCaughtError(eventDiagnosticError, "adapters/system/cloudflare-ssh"); });

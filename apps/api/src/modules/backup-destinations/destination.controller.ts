@@ -25,10 +25,10 @@ export async function getUsage(c: Context) {
   return c.json({ data: await operationData(c, getPlatformKernel().backupDestinations.usage(operationContext(c), param(c, "id"))) });
 }
 export async function create(c: Context) {
-  return c.json({ data: await operationData(c, getPlatformKernel().backupDestinations.create(operationContext(c), await c.req.json())) });
+  return c.json({ data: await operationData(c, getPlatformKernel().backupDestinations.create(operationContext(c), await c.req.json<any>())) });
 }
 export async function update(c: Context) {
-  return c.json({ data: await operationData(c, getPlatformKernel().backupDestinations.update(operationContext(c), param(c, "id"), await c.req.json())) });
+  return c.json({ data: await operationData(c, getPlatformKernel().backupDestinations.update(operationContext(c), param(c, "id"), await c.req.json<any>())) });
 }
 export async function remove(c: Context) {
   return c.json({ data: await operationData(c, getPlatformKernel().backupDestinations.remove(operationContext(c), param(c, "id"))) });
@@ -37,5 +37,5 @@ export async function preflight(c: Context) {
   return c.json({ data: await operationData(c, getPlatformKernel().backupDestinations.preflight(operationContext(c), param(c, "id"))) });
 }
 export async function preflightDraft(c: Context) {
-  return c.json({ data: await operationData(c, getPlatformKernel().backupDestinations.preflightDraft(operationContext(c), await c.req.json().catch((diagnosticFailure) => { observeCaughtError(diagnosticFailure, "api/modules/backup-destinations/destination.controller"); return null; }))) });
+  return c.json({ data: await operationData(c, getPlatformKernel().backupDestinations.preflightDraft(operationContext(c), await c.req.json<any>().catch((diagnosticFailure) => { observeCaughtError(diagnosticFailure, "api/modules/backup-destinations/destination.controller"); return null; }))) });
 }

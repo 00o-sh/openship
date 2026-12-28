@@ -155,7 +155,7 @@ describe("operator database manifests", () => {
       async () => {},
     );
     const spec = upgraded.manifest().spec;
-    expect(spec.imageName).toContain("postgresql:18.4@sha256:");
+    expect(spec.imageName).toContain("postgresql:18.6@sha256:");
     expect(spec.bootstrap.initdb).toMatchObject({ database: "app", owner: "app" });
     expect(spec.bootstrap.recovery).toBeUndefined();
     expect(spec.externalClusters).toBeUndefined();
