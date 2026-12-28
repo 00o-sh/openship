@@ -26,23 +26,29 @@
     "@trpc/server": "^11.37.2",
     "cheerio": "1.2.0",
     "css-tree": "^3.2.1",
+    "css-what": "8.1.0",
     "date-fns": "^4.4.0",
     "dedent": "^1.7.2",
     "dockerode": "5.0.1",
+    "domutils": "4.1.2",
     "drizzle-orm": "^0.45.4",
     "email-addresses": "^5.0.0",
     "hono": "^5.0.6",
     "imapflow": "^2.15.2",
-    "mailparser": "^3.15.14",
+    "mailparser": "3.15.14",
     "mime-types": "npm:@unabandoned/mime-types@^4.0.0",
     "mimetext": "^3.0.28",
     "mindwire": "0.1.61",
     "nanoid": "^6.0.2",
-    "nodemailer": "^11.4.0",
-    "oblien": "5.9.0",
+    "nodemailer": "11.4.0",
+    "oblien": "6.0.0",
+    "parse5": "8.1.1",
+    "parse5-htmlparser2-tree-adapter": "8.0.2",
+    "parse5-parser-stream": "8.1.1",
     "sanitize-html": "^2.19.0",
     "string-strip-html": "^14.0.0",
     "superjson": "^2.2.7",
+    "uuid": "11.1.1",
     "zod": "^4.6.7"
   },
   "devDependencies": {
@@ -57,7 +63,14 @@
     "typescript": "^6.0.3"
   },
   "overrides": {
-    "nodemailer": "^11.4.0",
+    "css-what": "8.1.0",
+    "domutils": "4.1.2",
+    "parse5": "8.1.1",
+    "parse5-htmlparser2-tree-adapter": "8.0.2",
+    "parse5-parser-stream": "8.1.1",
+    "uuid": "11.1.1",
+    "zod": "^4.6.7",
+    "nodemailer": "11.4.0",
     "buffer": "npm:@unabandoned/buffer@^6.0.9",
     "color-convert": "npm:@unabandoned/color-convert@^3.3.0",
     "qrcode": "npm:@unabandoned/qrcode@^2.0.0",
@@ -68,5 +81,8 @@
     "debug": "npm:@unabandoned/debug@^5.0.0",
     "http-errors": "npm:@unabandoned/http-errors@^3.0.0",
     "mime-types": "npm:@unabandoned/mime-types@^4.0.0"
+  },
+  "patchedDependencies": {
+    "domutils@4.1.2": "patches/domutils@4.1.2.patch"
   }
 }

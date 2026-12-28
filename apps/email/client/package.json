@@ -133,6 +133,15 @@
     "wrangler": "^4.177.0"
   },
   "overrides": {
+    "css-what": "8.1.0",
+    "domutils": "4.1.2",
+    "parse5": "8.1.1",
+    "parse5-htmlparser2-tree-adapter": "8.0.2",
+    "parse5-parser-stream": "8.1.1",
+    "prismjs@~1.27.0": "1.30.0",
+    "uuid@^10.0.0": "11.1.1",
+    "ws": "8.23.4",
+    "zod@4.3.6": "4.6.7",
     "postcss-selector-parser": "6.1.6",
     "@tiptap/core": "3.35.3",
     "@tiptap/pm": "3.35.3",
@@ -156,6 +165,7 @@
     "mime-types": "npm:@unabandoned/mime-types@^4.0.0"
   },
   "patchedDependencies": {
+    "domutils@4.1.2": "../server/patches/domutils@4.1.2.patch",
     "@mindwire-ai/client@../../../vendor/mindwire-client-0.1.0-beta.3-83f1a8478412.tgz": "../../../patches/mindwire-client-0.1.0-beta.3-same-origin.patch"
   }
 }

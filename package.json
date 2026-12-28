@@ -1,6 +1,6 @@
 {
   "name": "@repo/workspace",
-  "version": "2.1.2",
+  "version": "2.1.5",
   "description": "Open-source, self-hostable deployment platform",
   "license": "Apache-2.0",
   "repository": {
@@ -76,6 +76,12 @@
   },
   "private": true,
   "overrides": {
+    "prismjs@~1.27.0": "1.30.0",
+    "semver@7.8.5": "7.8.6",
+    "tar@6": "8.2.2",
+    "tmp@0.0.33": "0.2.7",
+    "undici@5": "6.29.2",
+    "zod@4.3.6": "4.6.7",
     "@hono/node-server": "2.2.0",
     "isbinaryfile": "5.0.7",
     "vite": "^8.4.6",
@@ -85,7 +91,6 @@
     "qrcode": "npm:@unabandoned/qrcode@^2.0.0",
     "readable-stream": "npm:@unabandoned/readable-stream@^4.9.0",
     "send": "npm:@unabandoned/send@^2.1.0",
-    "tar@6": "^7.5.24",
     "serve-static": "npm:@unabandoned/serve-static@^4.0.0",
     "stream-browserify": "npm:@unabandoned/stream-browserify@^4.0.4",
     "string_decoder": "npm:@unabandoned/string_decoder@^1.4.4",

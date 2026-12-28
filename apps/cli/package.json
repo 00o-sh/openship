@@ -1,6 +1,6 @@
 {
   "name": "@repo/cli",
-  "version": "2.1.2",
+  "version": "2.1.5",
   "description": "Openship CLI - deploy, manage, and open your Openship platform from the terminal",
   "license": "Apache-2.0",
   "repository": {
@@ -46,6 +46,7 @@
     "@repo/adapters": "workspace:*",
     "@repo/core": "workspace:*",
     "@repo/contracts": "workspace:*",
+    "@repo/db": "workspace:*",
     "@repo/onboarding": "workspace:*",
     "@repo/sdk": "workspace:*",
     "chalk": "^6.0.1",

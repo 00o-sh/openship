@@ -5,7 +5,8 @@ import {
 } from "@actions/workflow-parser";
 import { parseDocument } from "yaml";
 import { isDeepStrictEqual } from "node:util";
-import { CronExpressionParser, type CronFieldCollection } from "cron-parser";
+import type { CronFieldCollection } from "cron-parser";
+import { parseCron } from "../../lib/cron";
 import {
   ACTIONS_MAX_JOBS,
   ACTIONS_MAX_WORKFLOW_BYTES,
@@ -33,14 +34,11 @@ function unsupported(field: string): never {
 function hasShortScheduleGap(cron: string): boolean {
   let fields: CronFieldCollection;
   try {
-    fields = CronExpressionParser.parse(cron, { tz: "UTC" }).fields;
-  } catch (error) {
-    // A valid schedule whose dates never occur, such as April 31, never runs.
-    if (error instanceof Error && /explicit day of month/.test(error.message)) return false;
-    throw error;
+    fields = parseCron(cron, { tz: "UTC" }).fields;
+  } catch {
+    throw new ValidationError("Invalid workflow cron expression");
   }
-  // The parser sorts each field. Overlapping list entries still fire only once.
-  const minutes = [...new Set<number>(fields.minute.values)];
+  const minutes = fields.minute.values;
   if (minutes.some((minute, index) => index > 0 && minute - minutes[index - 1]! < 5)) return true;
   // 58 then 00 is two minutes apart only when both of those hours actually run.
   const wrap = 60 + minutes[0]! - minutes[minutes.length - 1]!;
@@ -50,26 +48,22 @@ function hasShortScheduleGap(cron: string): boolean {
   const adjacent = fields.hour.values.some((hour) => hours.has(hour + 1));
   const midnight = hours.has(23) && hours.has(0);
   if (!adjacent && !midnight) return false;
-  // `#` is kept off the field list. An absent value is NaN and does not filter.
-  return calendarHasShortGap(fields, Number(cron.split("#")[1]), adjacent);
+  return calendarHasShortGap(fields, adjacent);
 }
 
-function calendarHasShortGap(
-  fields: CronFieldCollection,
-  occurrence: number,
-  adjacent: boolean,
-): boolean {
+function calendarHasShortGap(fields: CronFieldCollection, adjacent: boolean): boolean {
   const months = new Set<number>(fields.month.values);
   const days = new Set<number | string>(fields.dayOfMonth.values);
   const weekdays = new Set<number | string>(fields.dayOfWeek.values);
   const lastWeekday = new Set<number>();
-  for (const value of fields.dayOfWeek.values as readonly (number | string)[]) {
+  for (const value of weekdays) {
     if (typeof value !== "string" || !value.includes("L")) continue;
     const weekday = Number.parseInt(value, 10) % 7;
     if (!Number.isNaN(weekday)) lastWeekday.add(weekday);
   }
   const anyWeekday = fields.dayOfWeek.isWildcard;
   const anyDay = fields.dayOfMonth.isWildcard;
+  const occurrence = fields.dayOfWeek.nthDay;
   const monthDays = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
 
   // Every UTC calendar is one of these: leap or common, any weekday on January 1.
@@ -80,16 +74,16 @@ function calendarHasShortGap(
       let previous = false;
       for (let index = 0; index <= 12; index++) {
         const month = (index % 12) + 1;
-        const listed = monthDays[month - 1]!;
-        const length = month === 2 ? february : listed;
+        const length = month === 2 ? february : monthDays[month - 1]!;
         const limit = index === 12 ? 1 : length;
         for (let day = 1; day <= limit; day++) {
           const byDate = days.has(day) || (day === length && days.has("L"));
-          const byWeekday = weekdays.has(weekday) || (day + 7 > length && lastWeekday.has(weekday));
+          const byWeekday =
+            (weekdays.has(weekday) && (!occurrence || Math.ceil(day / 7) === occurrence)) ||
+            (day + 7 > length && lastWeekday.has(weekday));
           // A wildcard defers to the other field. Otherwise either field runs.
           const matches =
             months.has(month) &&
-            (!occurrence || Math.ceil(day / 7) === occurrence) &&
             (anyWeekday ? byDate : anyDay ? byWeekday : byDate || byWeekday);
           if (matches && (adjacent || previous)) return true;
           previous = matches;

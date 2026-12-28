@@ -126,6 +126,32 @@ describe("BullMQ recurring cleanup", () => {
     }
   });
 
+  it("normalizes existing schedules for the queue and Redis workers", async () => {
+    const { runner, recurring } = await start();
+    const cronExpression = "0,0 9 1-31 * MON";
+    await runner.scheduleRecurring({ jobId: "policy:1", cronExpression, onTick: async () => {} });
+    expect(recurring.upsertJobScheduler).toHaveBeenCalledWith(
+      "policy:1",
+      { pattern: "0 9 * * MON" },
+      expect.objectContaining({ name: "policy:1" }),
+    );
+    const worker = observed.queues.at(-1)!;
+    const next = (worker.opts as QueueOptions).settings!.repeatStrategy!;
+    expect(await next(Date.parse("2026-09-01T00:00:00Z"), { pattern: cronExpression, tz: "UTC" }))
+      .toBe(Date.parse("2026-09-07T09:00:00Z"));
+  });
+
+  it("keeps a working schedule when its replacement is invalid", async () => {
+    const { runner, recurring } = await start();
+    await expect(runner.scheduleRecurring({
+      jobId: "policy:1",
+      cronExpression: "70 * * * *",
+      onTick: async () => {},
+    })).rejects.toThrow();
+    expect(recurring.removeJobScheduler).not.toHaveBeenCalled();
+    expect(recurring.upsertJobScheduler).not.toHaveBeenCalled();
+  });
+
   it("removes the schedule on disable", async () => {
     const { runner, recurring } = await start();
     await runner.removeRecurring("policy:1");
